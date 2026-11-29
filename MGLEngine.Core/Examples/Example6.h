@@ -27,6 +27,12 @@ void Example6(MGLEngine& engine)
 		ColorPalette::Yellow,ColorPalette::Yellow,ColorPalette::Yellow,ColorPalette::Yellow,
 		ColorPalette::Orange,ColorPalette::Orange,ColorPalette::Orange,ColorPalette::Orange
 		});
+	engine.Scene().AddLight(PointLight{
+		.pos = glm::vec3(2,2,2),
+		.color = glm::vec3(1,1,1),
+		.ambientStrength=1.0,
+		.positioning = LightPositioning::ABSOLUTE
+	});
 
 	engine.Run();
 }

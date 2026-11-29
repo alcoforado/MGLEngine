@@ -3,24 +3,15 @@
 #include "Light.h"
 
 class Scene {
-	Light camLight;
-	std::vector<Light> _lights;
+	std::vector<PointLight> _lights;
 public:
 	Scene()
 	{
 		
 	}
 
-	void SetLights(std::vector<Light> lights)
-	{
-		_lights = lights;
-	}
 
-	void SetCamLight(float ambientLight, glm::vec3 lcolor)
-	{
-		camLight.color=lcolor;
-		camLight.ambientStrength = ambientLight;
-
-	}
+	void AddLight(const PointLight& light) { _lights.push_back(light); }
+	
 
 };

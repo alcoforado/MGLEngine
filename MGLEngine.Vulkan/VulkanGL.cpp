@@ -900,6 +900,9 @@ GLID MGL::VulkanGL::LoadTexture(ITexImage& img)
 
 GLID MGL::VulkanGL::CreateUbo(uint32_t binding, size_t sizeOfDataType,std::vector<std::byte> &initValue)
 {
+	eassert(sizeOfDataType > 0, std::format("Error on binding {}, size not defined", binding));
+	eassert(initValue.size() != 0, std::format("Error on binding {}, initValue not defined", binding));
+
 	std::vector<s_ptr<VulkanBuffer>> buffers;
 	for (unsigned i=0;i<_nFramesInFlight;i++)
 	{

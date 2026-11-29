@@ -1,24 +1,24 @@
 #pragma once
 #include <glm/glm.hpp>
-class Light {
+
+enum LightPositioning {
+	ABSOLUTE,
+	RELATIVE_TO_CAMERA
+
+};
+
+class PointLight {
 public:
 	glm::vec3 pos;
-	glm::vec3 direction;
 	glm::vec3 color;
 	float ambientStrength;
+	LightPositioning positioning;
 	
 
 
 
-
 public:
-	Light(glm::vec3& ppos, glm::vec3& pdirection, glm::vec3& pcolor)
-		:pos(ppos), direction(pdirection), color()
-	{
-	}
+	
 
-	Light() 
-	{
-		*this = {};
-	}
+	
 };

@@ -47,7 +47,7 @@ class MGLEngine {
 		//Global Scene
 		Camera _camera;
 		s_ptr<CameraInputMapping> _pCamInputMapping;
-		Scene scene;
+		Scene _scene;
 		FrameTickSource frameTickEmitter;
 		
 
@@ -66,7 +66,7 @@ class MGLEngine {
 		CommandDispatcher& CommandDispatcher() { return _commandQueue; }
 
 
-
+		Scene& Scene() { return _scene; }
 
 		//Register Shape in a Shader
 		template<std::default_initializable ShaderType>
