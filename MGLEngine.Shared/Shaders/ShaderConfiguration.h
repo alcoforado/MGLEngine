@@ -9,6 +9,8 @@
 #include <cstring>
 #include <type_traits>
 #include <MGLEngine.Shared/Shaders/Std140Types.h>
+#include <MGLEngine.Shared/Shaders/Std430Types.h>
+
 
 struct ShaderByteCode {
 	const uint32_t* byteCode;
@@ -147,24 +149,31 @@ public: // s for IShaderConfiguration
 		 return *this;
 	 }
 	
+	 template<typename T>
+	 ShaderConfiguration& DeclareMappedUbo(std::string name, bool hasDynamicArray, FrequencyUsage frequency, uint32_t binding, ShaderStage stage)
+	 {
+		 static_assert(std::derived_from<T, std140> || std::derived_from<T, std430>, "UBO types must publicly inherit from std140 and explicitly match the shader layout.");
+		 static_assert(!std::is_same_v<T, std140>, "Use a concrete std140 data type, not the marker itself.");
+		 static_assert(std::is_trivially_copyable<T>::value, "Initializable type must be Trivially Copyable to use with DeclareMappedUbo!");
+		 static_assert(std::is_standard_layout_v<T>, "UBO types must have a standard layout.");
 
+		 ubos.push_back(UboConfig{
+			.name = name,
+			.usage = frequency,
+			.binding = binding,
+			.typeIndex = typeid(T).hash_code(),
+			.sizeofType = sizeof(T),
+			.stage = stage,
+			.hasDynamicArray = hasDynamicArray
+		 });
+		 return *this;
+	 }
 
 	 template<typename T>
 	 ShaderConfiguration& DeclareMappedUbo(std::string name, bool hasDynamicArray, FrequencyUsage frequency, uint32_t binding,ShaderStage stage,T initValue)
 	 {
-		static_assert(std::derived_from<T, std140>, "UBO types must publicly inherit from std140 and explicitly match the shader layout.");
-		static_assert(!std::is_same_v<T, std140>, "Use a concrete std140 data type, not the marker itself.");
-		static_assert(std::is_trivially_copyable<T>::value, "Initializable type must be Trivially Copyable to use with DeclareMappedUbo!");
-		static_assert(std::is_standard_layout_v<T>, "UBO types must have a standard layout.");
-		 ubos.push_back(UboConfig{
-			 .name = name,
-			 .usage = frequency,
-			 .binding = binding,
-			 .typeIndex = typeid(T).hash_code(),
-			 .sizeofType = sizeof(T),
-			 .stage=stage,
-			 .hasDynamicArray=hasDynamicArray
-		 });
+		 DeclareMappedUbo<T>(name, hasDynamicArray, frequency, binding, stage);
+			
 		 
 		 auto& buffer = ubos.back().initValue;
 		 buffer.resize(sizeof(T), std::byte{ 0 });
@@ -180,7 +189,11 @@ public: // s for IShaderConfiguration
 		 return DeclareMappedUbo<T>(uboConfig.name, uboConfig.hasDynamicArray,uboConfig.frequency, uboConfig.binding, uboConfig.stage, initValue);
 	 }
 
-	 
+	 template<typename T>
+	 ShaderConfiguration& DeclareUbo(StaticUboConfig<T>& uboConfig)
+	 {
+		 return DeclareMappedUbo<T>(uboConfig.name, uboConfig.hasDynamicArray, uboConfig.frequency, uboConfig.binding, uboConfig.stage);
+	 }
 
 	 ShaderConfiguration& DeclareTextureSampler(std::string name, unsigned int binding, SamplerAssignmentStrategy strategy) 
 	{
