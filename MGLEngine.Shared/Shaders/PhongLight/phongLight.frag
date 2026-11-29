@@ -4,7 +4,6 @@
 layout(location = 0) in vec4 fragColor;
 layout(location = 1) in vec3 fragNormal;
 layout(location = 2) in vec3 fragPos;
-
 layout(location = 0) out vec4 outColor;
 
 
@@ -18,24 +17,46 @@ struct Light {
     float reserved4;
 };
 
-layout(std430, set = 0, binding = 8) readonly buffer LightSSBO {
-     Light lights[];
+layout(set = 0, binding = 8, std140) uniform CamLight {
+     vec4 pos;
+     vec4 lcolor;
+     vec4 parameters;
+} camLight;
+
+
+layout(std430, set = 0, binding = 9) readonly buffer LightSSBO {
      uint lightCount;
+     Light lights[];
 };
 
 
+vec3 phongLight(vec3 posLight, float ambientLight, vec3 colorLight, vec3 fragNormal,vec3 fragPos)
+{
+    vec3 ambient = ambientLight*colorLight.rgb;
+    vec3 lightDir = normalize(posLight.xyz-fragPos);
+    float diff = max(dot(fragNormal,lightDir),0.0); 
+    vec3 diffuse=diff*colorLight.rgb;
+    return diffuse+ambient;
+}
+
 void main() {
+    
+    vec3 lightVector=vec3(0,0,0);
     for (uint i=0;i<lightCount; ++i)
     {
-        vec3 ambient = lights[i].ambientLight*lights[i].color.rgb;
-        vec3 lightDir = normalize(lightPos.xyz-fragPos);
-
+        lightVector+=phongLight(
+        lights[i].position.xyz,
+        lights[i].ambientLight,
+        lights[i].color.xyz,
+        fragNormal,fragPos);
     }
-    
-    
+    lightVector+=phongLight(
+    camLight.pos.xyz,
+    camLight.parameters[0], //ambient light
+    camLight.lcolor.rgb,
+    fragNormal,
+    fragPos);
 
-    float diff = max(dot(fragNormal,lightDir),0.0); 
-    vec3 diffuse=diff*lcolor.rgb;
 
-    outColor =vec4((diffuse+ambient)*fragColor.rgb,1.0);
+    outColor =vec4(lightVector*fragColor.rgb,1.0);
 }

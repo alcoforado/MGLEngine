@@ -105,9 +105,11 @@ public:
 	size_t sizeOfDataType;
 	std::string shaderId;
 	bool shared;
+	bool hasDynamicArray;
 	ShaderStage stage;
 	std::vector<std::byte> initValue;
 
+	bool IsSSBO() const { return hasDynamicArray; }
 	virtual bool Compatible(ResourceBindingBase& b1) const
 	{
 		if (ResourceBindingBase::Compatible(b1))
@@ -121,3 +123,28 @@ public:
 	}
 
 };
+
+class SSBOBinding : public ResourceBindingBase {
+public:
+	size_t typeIndex;
+	size_t sizeOfDataType;
+	std::string shaderId;
+	bool shared;
+	ShaderStage stage;
+	std::vector<std::byte> initValue;
+
+	virtual bool Compatible(ResourceBindingBase& b1) const
+	{
+		if (ResourceBindingBase::Compatible(b1))
+		{
+			if (!shared)
+				return false;
+			SSBOBinding* p1 = dynamic_cast<SSBOBinding*>(&b1);
+			return typeIndex == p1->typeIndex && sizeOfDataType == p1->sizeOfDataType && p1->shaderId == shaderId;
+		}
+		return false;
+	}
+
+};
+
+

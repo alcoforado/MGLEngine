@@ -51,6 +51,6 @@ public:
 	bool ValidatePushConstant(std::string shaderId, std::string varName, size_t typeIndex, size_t sizeofT);
 	bool HasUboBinding(unsigned binding);
 
+	size_t CountSSBO();
 	
-
 };

@@ -50,4 +50,5 @@ public:
 	void SetCameraPosition(glm::vec3 pos, glm::vec3 lookAt, glm::vec3 up) {
 		_pos = pos; _lookAt = lookAt; _up;
 	}
+	
 };

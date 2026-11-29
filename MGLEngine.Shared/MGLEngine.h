@@ -12,7 +12,8 @@
 #include <MGLEngine.Shared/Resources/ResourceManager.h>
 #include <MGLEngine.Shared/Events/FrameTickSource.h>
 #include <MGLEngine.Shared/Window/MWindow.h>
-
+#include <MGLEngine.Shared/Scene/Light.h>
+#include <MGLEngine.Shared/Scene/Scene.h>
 
 #include <typeindex>
 #include <typeinfo>
@@ -46,7 +47,7 @@ class MGLEngine {
 		//Global Scene
 		Camera _camera;
 		s_ptr<CameraInputMapping> _pCamInputMapping;
-		//Event Emitters
+		Scene scene;
 		FrameTickSource frameTickEmitter;
 		
 

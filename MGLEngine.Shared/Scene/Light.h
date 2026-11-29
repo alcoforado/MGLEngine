@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/glm.hpp>
 class Light {
+public:
 	glm::vec3 pos;
 	glm::vec3 direction;
 	glm::vec3 color;
@@ -16,5 +17,8 @@ public:
 	{
 	}
 
-
+	Light() 
+	{
+		*this = {};
+	}
 };

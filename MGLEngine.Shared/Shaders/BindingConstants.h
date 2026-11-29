@@ -18,22 +18,36 @@ public:
 		.binding = 6,
 		.name = "Transform2D",
 		.frequency = FrequencyUsage::PER_FRAME,
-		.stage=ShaderStage::VERTEX_STAGE
+		.stage = ShaderStage::VERTEX_STAGE,
+		.hasDynamicArray = false
 	};
 
 	static inline  StaticUboConfig<Std140Mat4> CameraTransform = {
 		.binding = 7,
 		.name = "CameraTransform",
 		.frequency = FrequencyUsage::PER_FRAME,
-		.stage = ShaderStage::VERTEX_STAGE
+		.stage = ShaderStage::VERTEX_STAGE,
+		.hasDynamicArray = false
+
 	};
 
-	static inline  StaticUboConfig<Std140Light> Lights = {
+	static inline  StaticUboConfig<Std140Light> CamLight = {
 		.binding = 8,
 		.name = "Lights",
 		.frequency = FrequencyUsage::ONCE,
-		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE
+		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE,
+		.hasDynamicArray = false
+
 	};
+
+	static inline  StaticUboConfig<Std140LightArray> Lights = {
+		.binding =9,
+		.name = "Lights",
+		.frequency = FrequencyUsage::PER_FRAME,
+		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE,
+		.hasDynamicArray = false
+	};
+
 	
 
 

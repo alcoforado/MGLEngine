@@ -269,13 +269,23 @@ void VulkanGL::CreateDescritorPool(GlobalBindingsTable& tbl)
 			.descriptorCount = static_cast<uint32_t>(tbl.GetSampler2DBindings().size()*_nFramesInFlight)
 			});
 	}
-	if (tbl.GetUboBindings().size() > 0)
+	
+	size_t nSSBO = tbl.CountSSBO();
+	if (nSSBO > 0)
+	{
+		poolSizes.push_back(VkDescriptorPoolSize{
+			.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+			.descriptorCount = static_cast<uint32_t>(nSSBO * _nFramesInFlight)
+			});
+	}
+	if (tbl.GetUboBindings().size() - nSSBO > 0)
 	{
 		poolSizes.push_back(VkDescriptorPoolSize{
 			.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
 			.descriptorCount = static_cast<uint32_t>(tbl.GetUboBindings().size() * _nFramesInFlight)
 		});
 	}
+	
 
 
 	VkDescriptorPoolCreateInfo poolInfo{};
@@ -308,7 +318,7 @@ void VulkanGL::CreateDescriptorSetLayout(GlobalBindingsTable& tbl)
 	{
 		VkDescriptorSetLayoutBinding layout{
 			.binding = ubo.binding,
-			.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+			.descriptorType = ubo.IsSSBO() ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
 			.descriptorCount = 1,
 			.stageFlags = VulkanMappings::Map(ubo.stage),
 			.pImmutableSamplers = nullptr,

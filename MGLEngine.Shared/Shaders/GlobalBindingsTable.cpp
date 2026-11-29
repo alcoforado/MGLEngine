@@ -56,6 +56,20 @@ void GlobalBindingsTable::AddPushConstant(PushConstantConfig& cnst, std::string 
 	}
 }
 
+size_t GlobalBindingsTable::CountSSBO()
+{
+	size_t count = 0;
+	for (auto& ubo : GetUboBindings())
+	{
+		if (ubo.hasDynamicArray)
+		{
+			count++;
+		}
+	}
+	return count;
+}
+
+
 void GlobalBindingsTable::AddUbo(const UboConfig& ubo, std::string shaderId)
 {
 	UboBinding elem;
@@ -67,6 +81,7 @@ void GlobalBindingsTable::AddUbo(const UboConfig& ubo, std::string shaderId)
 	elem.references.push_back(shaderId);
 	elem.shaderId = shaderId;
 	elem.stage = ubo.stage;
+	elem.hasDynamicArray = ubo.hasDynamicArray;
 	elem.initValue = ubo.initValue;
 	elem.shared = false;
 	bool exists = CheckCollisionAndThrowErrorIfIncompatible(elem);

@@ -41,14 +41,19 @@ static_assert(offsetof(Std140Mat2, Column1) == 16);
 struct alignas(16) Std140Light : public std140
 {
 	glm::vec4 pos;
-	glm::vec4 direction;
 	glm::vec4 color;
 	glm::vec4 parameters;
 
-	Std140Light(glm::vec3 _pos, glm::vec3 _direction, glm::vec3 _color,float ambientStrength)
-		:pos(_pos, 1.0), direction(_direction, 1.0), color(_color, 1.0), parameters({ ambientStrength,0,0,0})
+	Std140Light(glm::vec3 _pos, glm::vec3 _color,float ambientStrength)
+		:pos(_pos, 1.0),  color(_color, 1.0), parameters({ ambientStrength,0,0,0})
 	{
 
 	}
 
 };
+
+struct alignas(16) Std140LightArray : public std140
+{
+
+};
+

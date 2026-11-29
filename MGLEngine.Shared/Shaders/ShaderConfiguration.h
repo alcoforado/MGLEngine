@@ -70,13 +70,16 @@ struct StaticUboConfig
 	const char* name;
 	FrequencyUsage frequency;
 	ShaderStage stage;
-
+	bool hasDynamicArray;
 };
 
 enum UboScope {
 	GLOBAL,
 	LOCAL_SHADER
 };
+
+
+
 
 struct UboConfig {
 	std::string name;
@@ -85,6 +88,7 @@ struct UboConfig {
 	size_t typeIndex;
 	size_t sizeofType;
 	ShaderStage stage;
+	bool hasDynamicArray;
 	std::vector<std::byte> initValue;
 	
 };
@@ -146,7 +150,7 @@ public: // s for IShaderConfiguration
 
 
 	 template<typename T>
-	 ShaderConfiguration& DeclareMappedUbo(std::string name, FrequencyUsage frequency, uint32_t binding,ShaderStage stage,T initValue)
+	 ShaderConfiguration& DeclareMappedUbo(std::string name, bool hasDynamicArray, FrequencyUsage frequency, uint32_t binding,ShaderStage stage,T initValue)
 	 {
 		static_assert(std::derived_from<T, std140>, "UBO types must publicly inherit from std140 and explicitly match the shader layout.");
 		static_assert(!std::is_same_v<T, std140>, "Use a concrete std140 data type, not the marker itself.");
@@ -159,6 +163,7 @@ public: // s for IShaderConfiguration
 			 .typeIndex = typeid(T).hash_code(),
 			 .sizeofType = sizeof(T),
 			 .stage=stage,
+			 .hasDynamicArray=hasDynamicArray
 		 });
 		 
 		 auto& buffer = ubos.back().initValue;
@@ -172,7 +177,7 @@ public: // s for IShaderConfiguration
 	 template<typename T>
 	 ShaderConfiguration& DeclareUbo(StaticUboConfig<T>& uboConfig,T initValue)
 	 {
-		 return DeclareMappedUbo<T>(uboConfig.name, uboConfig.frequency, uboConfig.binding, uboConfig.stage, initValue);
+		 return DeclareMappedUbo<T>(uboConfig.name, uboConfig.hasDynamicArray,uboConfig.frequency, uboConfig.binding, uboConfig.stage, initValue);
 	 }
 
 	 
