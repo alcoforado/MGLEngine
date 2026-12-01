@@ -13,8 +13,10 @@ void Scene::Initialize(ResourceManager& resMng)
 		size_t size = offsetof(Std430LightArray, lights) + sizeof(Std430LightArray::Std430Light)*_lights.size();
 		initValue.resize(size);
 		Std430LightArray* p=reinterpret_cast<Std430LightArray*>(initValue.data());
-
-		//const UboBinding& binding = tbl.SetInitialValue(UboBindingCollection::Lights.binding,initValue);
+		Std430LightArray ubo;
+		ubo.lightCount = _lights.size();
+		ubo.
+		tbl.SetDynamicArrayInitialValue(UboBindingCollection::Lights.binding,initValue);
 		
 
 	}
