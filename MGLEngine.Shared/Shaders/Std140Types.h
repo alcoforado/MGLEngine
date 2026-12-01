@@ -52,8 +52,20 @@ struct alignas(16) Std140Light : public std140
 
 };
 
-struct alignas(16) Std140LightArray : public std140
+struct alignas(16) Std430LightArray : public std140
 {
+	struct Std430Light {
+		glm::vec4 position;
+		glm::vec4 color;
+		float ambientLight;
+		float reserved1;
+		float reserved2;
+		float reserved3;
+	};
+
+	unsigned lightCount;
+	Std430Light lights[];
+
 
 };
 

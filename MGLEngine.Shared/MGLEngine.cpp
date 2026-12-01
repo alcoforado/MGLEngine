@@ -84,7 +84,7 @@ void MGLEngine::LoadShaders()
 		_resourceManager.RegisterShapeResources(shader);
 	}
 	//
-	SetLights();
+	_scene.Initialize(_resourceManager);
 	_resourceManager.LoadAllResources();
 	_gl.LoadShaders(_shaders, *_pMGLContainer);
 }

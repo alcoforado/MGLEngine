@@ -22,5 +22,8 @@ TEST_CASE("Test structs offsets")
     REQUIRE(offsetof(MainStruct,array) == 4);
     int i = 1;
     REQUIRE(offsetof(MainStruct, array[i])==sizeof(SubStruct)+4);
+    REQUIRE(sizeof(MainStruct) == offsetof(MainStruct, array));
+    REQUIRE(sizeof(MainStruct) == 4);
+
 
 }

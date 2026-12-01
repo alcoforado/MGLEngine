@@ -13,8 +13,8 @@ struct Light {
     vec4 color;
     float ambientLight;
     float reserved1;
+    float reserved2;
     float reserved3;
-    float reserved4;
 };
 
 layout(set = 0, binding = 8, std140) uniform CamLight {

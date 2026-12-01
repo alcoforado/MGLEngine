@@ -61,7 +61,7 @@ size_t GlobalBindingsTable::CountSSBO()
 	size_t count = 0;
 	for (auto& ubo : GetUboBindings())
 	{
-		if (ubo.hasDynamicArray)
+		if (ubo.IsSSBO())
 		{
 			count++;
 		}
@@ -81,7 +81,9 @@ void GlobalBindingsTable::AddUbo(const UboConfig& ubo, std::string shaderId)
 	elem.references.push_back(shaderId);
 	elem.shaderId = shaderId;
 	elem.stage = ubo.stage;
-	elem.hasDynamicArray = ubo.hasDynamicArray;
+	elem.dynamicArraySize = ubo.dynamicArraySize;
+	elem.dynamicArrayElemTypeIndex = ubo.dynamicArrayElemTypeIndex;
+	elem.dynamicArrayElemSize = ubo.dynamicArrayElemSize;
 	elem.initValue = ubo.initValue;
 	elem.shared = false;
 	bool exists = CheckCollisionAndThrowErrorIfIncompatible(elem);

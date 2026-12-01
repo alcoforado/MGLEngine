@@ -17,7 +17,7 @@ public:
 		glm::mat4 m(1);
 		Std140Light light({ 10,10,10 },  { 1,1,1 }, 0.01);
 		config.DeclareUbo(UboBindingCollection::CameraTransform, Std140Mat4(m));
-		config.DeclareUbo(UboBindingCollection::CamLight);
+		config.DeclareDynamicSSBO(UboBindingCollection::Lights);
 	}
 
 };

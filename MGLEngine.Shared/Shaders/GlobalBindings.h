@@ -105,11 +105,15 @@ public:
 	size_t sizeOfDataType;
 	std::string shaderId;
 	bool shared;
-	bool hasDynamicArray;
 	ShaderStage stage;
 	std::vector<std::byte> initValue;
 
-	bool IsSSBO() const { return hasDynamicArray; }
+	bool IsSSBO() const { return dynamicArraySize>0; }
+	size_t dynamicArraySize=0;
+	size_t dynamicArrayElemTypeIndex=0;
+	size_t dynamicArrayElemSize=0;
+
+
 	virtual bool Compatible(ResourceBindingBase& b1) const
 	{
 		if (ResourceBindingBase::Compatible(b1))
