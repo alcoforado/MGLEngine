@@ -1,8 +1,13 @@
 #pragma once
 #include <glm/glm.hpp>
 #include <MGLEngine.Shared/Events/EventSource.h>
+
+
+
 class Camera 
 {
+public:
+	
 private:
 	struct SphericCoordinate
 	{
@@ -18,9 +23,9 @@ private:
 	double _theta, _alpha, _n, _f;
 	glm::mat4 _NdcProj;
 	glm::mat4 _PerspectiveProjection;
-
-	EventSource<glm::mat4> _NdcProjectionEmitter;
-
+	EventSource<Camera> _CameraChangeEmitter;
+	const glm::mat4& ComputeProjection();
+	void CameraChanged();
 public:
 
 	Camera(float cameraLensTotalAngle, float x_yRatio, float nearClipPlane, float farClipPlane);
@@ -28,8 +33,6 @@ public:
 	void SetCamera(glm::dvec3 pos, glm::dvec3 ptToLookAt, glm::dvec3 up);
 	void Resize(float x_yRatio);
 	void SetLens(double cameraLensTotalAngle, double x_yRatio, double nearClipPlane, double farClipPlane);
-	const glm::mat4& GetProjection();
-	void Emit();
 	void SetSphericLockMode(glm::vec3 pointLock, float dr, float dPhi);
 	void SphericGoNear();
 	void SphericGoFar();
@@ -37,9 +40,11 @@ public:
 	void SphericGoUp();
 	void SphericGoRight();
 	void SphericGoLeft();
-	const glm::dvec3& Pos() { return _pos; }
-	const glm::dvec3& LookAt() { return _depth; }
-	IObservable<glm::mat4>& GetEmitter() { return _NdcProjectionEmitter; }
+
+	const glm::mat4& GetProjection() const { return _NdcProj; }
+	const glm::dvec3& Pos() const { return _pos; }
+	const glm::dvec3& LookAt() const { return _depth; }
+	IObservable<Camera>& GetEmitter() { return _CameraChangeEmitter; }
 
 
 };

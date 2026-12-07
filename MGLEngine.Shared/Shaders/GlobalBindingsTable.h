@@ -51,6 +51,26 @@ public:
 	bool ValidatePushConstant(std::string shaderId, std::string varName, size_t typeIndex, size_t sizeofT);
 	bool HasUboBinding(unsigned binding);
 
+	
 	size_t CountSSBO();
+
+
+	template<typename TArray, typename TElement>
+	void SetDynamicArrayInitialValue(unsigned int binding, TArray& array, std::vector<TElement>& elems)
+	{
+		auto it = _binding_index.find(binding);
+		eassert(it != _binding_index.end(), std::format("Binding {} not found", binding));
+		eassert(it->second.type == BindedTypeEnum::UBO, std::format("Binding {} is not a UBO", binding));
+		UboBinding& ubo = _vUbos[it->second.index];
+
+		eassert(ubo.IsSSBO(), "Ubo not created as a dynamic buffer");
+		eassert(ubo.typeIndex == typeid(TArray).hash_code(), "Incompatible types why initializing ssbo");
+		eassert(ubo.dynamicArrayElemTypeIndex == typeid(TElement).hash_code(), "Incompatible array element type why initializing ssbo");
+		ubo.dynamicArraySize = elems.size();
+		ubo.initValue.resize(sizeof(TArray) + sizeof(TElement) * elems.size());
+
+		memcpy(ubo.initValue.data(), &array, sizeof(TArray));
+		memcpy(ubo.initValue.data() + sizeof(TArray), elems.data(), sizeof(TElement) * elems.size());
+	}
 	
 };

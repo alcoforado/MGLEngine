@@ -5,6 +5,7 @@
 #include<MGLEngine.Shared/Resources/ImageLoader.h>
 #include <MGLEngine.Shared/Window/MWindow.h>
 #include "Shaders/BindingConstants.h"
+
 MGLEngine::MGLEngine(WindowOptions& wOptions, AppConfiguration& appConfig)
 	:_appConfig(appConfig),
 	_pWindow(s_new<MWindow>(wOptions)),
@@ -29,15 +30,7 @@ void MGLEngine::WiringEvents()
 	this->_camera.SetCamera(_appConfig._pos, _appConfig._lookAt, _appConfig._up);
 	
 
-	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CameraTransform.binding))
-	{
-		this->OnCameraChange().Subscribe([this](const glm::mat4& matrix) {
-			this->CommandDispatcher().SetUbo(
-				UboBindingCollection::CameraTransform.binding,
-				Std140Mat4(matrix)
-			);
-		});
-	}
+	
 	this->_pCamInputMapping = s_new<CameraInputMapping>(_camera,this->OnKeyboardPress(),this->OnFrameTick());
 	
 
@@ -84,7 +77,7 @@ void MGLEngine::LoadShaders()
 		_resourceManager.RegisterShapeResources(shader);
 	}
 	//
-	_scene.Initialize(_resourceManager);
+	_scene.Initialize(_resourceManager,*this);
 	_resourceManager.LoadAllResources();
 	_gl.LoadShaders(_shaders, *_pMGLContainer);
 }

@@ -52,6 +52,9 @@ struct alignas(16) Std140Light : public std140
 
 };
 
+
+
+
 struct alignas(16) Std430LightArray : public std140
 {
 	struct Std430Light {
@@ -62,7 +65,6 @@ struct alignas(16) Std430LightArray : public std140
 		float reserved2;
 		float reserved3;
 	};
-
 	unsigned lightCount;
 	Std430Light lights[];
 

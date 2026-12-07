@@ -10,7 +10,7 @@ find_package(Catch2 3 CONFIG REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
 message("Boost libraries found at ${Boost_LIBRARY_DIRS}")
 # Create the executable
-add_executable(${PROJECT_NAME}  "main.cpp" "MeshUtilsTest.cpp"  "StructOffsetsTest.cpp")
+add_executable(${PROJECT_NAME}  "main.cpp" "MeshUtilsTest.cpp"  "StructOffsetsTest (2).cpp")
 
 include(Catch)
 catch_discover_tests(${PROJECT_NAME})

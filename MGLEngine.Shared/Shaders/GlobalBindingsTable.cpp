@@ -101,6 +101,8 @@ void GlobalBindingsTable::AddUbo(const UboConfig& ubo, std::string shaderId)
 }
 
 
+
+
 const UboBinding& GlobalBindingsTable::GetUboBinding(unsigned int binding) const
 {
 	auto it = _binding_index.find(binding);

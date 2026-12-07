@@ -72,7 +72,7 @@ void CameraInputMapping::MoveCamera(int key)
 		return;
 
 	}
-	_camera.Emit();
+	
 
 
 }

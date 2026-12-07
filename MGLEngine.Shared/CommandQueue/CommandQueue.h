@@ -1,59 +1,25 @@
 #pragma once
 #include <vector>
-#include <MGLEngine.Shared/Resources/ResourceManager.h>
-#include <MGLEngine.Shared/Utils/Pool.h>
+#include <functional>
 
-
-
-class MGLEngine;
-
-
-
-
-class CommandDispatcher {
-	friend class MGLEngine;
-private:
-	ResourceManager& _resourceManager;
-	Pool<std::vector<std::byte> > _vectorOfBytesPool;
-	CommandQueue _queues;
-
-	CommandDispatcher(ResourceManager& res)
-		:_resourceManager(res) {
-	};
-
-	CommandQueue& GetCommandQueues()   {
-		return _queues;
-	}
+class UboWriteCommand {
 
 public:
-	
-	template<typename T>
-	void SetUbo(unsigned  binding, const T& data)
-	{
-		static_assert(std::derived_from<T, std140>, "UBO types must publicly inherit from std140 and explicitly match the shader layout.");
-		static_assert(!std::is_same_v<T, std140>, "Use a concrete std140 data type, not the marker itself.");
-		static_assert(std::is_trivially_copyable<T>::value, "Initializable type must be Trivially Copyable to use with DeclareMappedUbo!");
-		static_assert(std::is_standard_layout_v<T>, "UBO types must have a standard layout.");
-		
-		
-		auto& uboBinding = _resourceManager.GetGlobalBindingsTable()->GetUboBinding(binding);
-		eassert(uboBinding.sizeOfDataType == sizeof(T), "Ubo write command has incompatible sizes");
-		eassert(uboBinding.typeIndex == typeid(T).hash_code(), "Ubo write command has incompatible types");
+	Pool<std::vector<std::byte>>::Handle  dataHandle;
+	GLID glId;
+};
 
-		
-		_queues.uboCommands.push_back(BufferWriteCommand{
-			.dataHandle = _vectorOfBytesPool.Allocate(),
-			.glId = uboBinding.glId
-		});
+using  SetMemHandler = std::function<void(void* mapped_dst)>;
 
-		std::vector<std::byte>& buffer = _queues.uboCommands.back().dataHandle->Data();
-		buffer.resize(sizeof(T));
-		std::memcpy(buffer.data(), &data, sizeof(T));
-	}
+class SsboWriteDynamicArrayCommand {
+public:
+	SetMemHandler writer;
+	size_t index;
+	GLID glId;
+};
 
-	void ClearQueue() {
-		_queues.uboCommands.clear();
-	}
-
-
+class CommandQueue {
+public:
+	std::vector<UboWriteCommand> uboCommands;
+	std::vector<SsboWriteDynamicArrayCommand> ssboWriteCommands;
 };

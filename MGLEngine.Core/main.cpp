@@ -24,7 +24,7 @@ void Example4(MGLEngine& engine)
 		auto m = glm::mat2(1.0f);
 		const float  rate = static_cast<float>(2 * M_PI / 360.0);
 		float rad = (event.tick % 360) * rate;
-		engine.CommandDispatcher().SetUbo(
+		engine.GetCommandDispatcher().SetUbo(
 			Bindings::COLOR2D_MATRIX,
 			Std140Mat2(GLMExtensions::RotateMat2(rad)));
 	});

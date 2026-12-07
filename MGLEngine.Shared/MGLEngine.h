@@ -23,10 +23,11 @@
 #include "Scene/Camera.h"
 #include "Scene/CameraInputMapping.h"
 #include "Events/KeyboardSource.h"
+#include "Events/IMGLEvents.h"
 
 class MWindow;
 
-class MGLEngine {
+class MGLEngine : public IMGLEvents {
 	protected:
 		virtual bool IsShaderRegistered(const std::type_index shaderType);
 
@@ -60,10 +61,10 @@ class MGLEngine {
 		~MGLEngine();
 
 		//Event Subscribing
-		FrameTickSource::Observable& OnFrameTick() { return frameTickEmitter; }
-		IObservable<glm::mat4>& OnCameraChange() { return _camera.GetEmitter(); }
-		IObservable<KeyboardEvent>& OnKeyboardPress() { return _pWindow->OnKeyPress(); }
-		CommandDispatcher& CommandDispatcher() { return _commandQueue; }
+		FrameTickSource::Observable& OnFrameTick() override { return frameTickEmitter; }
+		IObservable<Camera>& OnCameraChange() override  { return _camera.GetEmitter(); }
+		IObservable<KeyboardEvent>& OnKeyboardPress() override  { return _pWindow->OnKeyPress(); }
+		CommandDispatcher& GetCommandDispatcher() override { return _commandQueue; }
 
 
 		Scene& Scene() { return _scene; }

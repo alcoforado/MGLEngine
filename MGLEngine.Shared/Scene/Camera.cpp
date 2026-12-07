@@ -39,7 +39,12 @@ void Camera::Resize(float x_yRatio)
 	this->SetLens(_theta, x_yRatio, _n, _f);
 }
 
+void Camera::CameraChanged() {
+	ComputeProjection();
+	_CameraChangeEmitter.EmitEvent(*this);
 
+
+}
 
 void Camera::SetCamera(glm::dvec3 pos, glm::dvec3 ptToLookAt, glm::dvec3 up)
 {
@@ -50,17 +55,15 @@ void Camera::SetCamera(glm::dvec3 pos, glm::dvec3 ptToLookAt, glm::dvec3 up)
 	_right= glm::cross(_down, _depth);
 
 
-	GetProjection();
+	CameraChanged();
 
 
 }
 
-void Camera::Emit() {
-	_NdcProjectionEmitter.EmitEvent(_NdcProj);
-}
 
 
-const glm::mat4& Camera::GetProjection()
+
+const glm::mat4& Camera::ComputeProjection()
 {
 	auto ViewTransform = glm::mat4(//columnorder
 		glm::vec4(_right.x, _down.x, _depth.x, 0),
@@ -94,13 +97,13 @@ void Camera::SetSphericLockMode(glm::vec3 pointLock, float dr, float dPhi)
 void Camera::SphericGoNear()
 {
 	_pos = _pos + _depth * _sphere.dr;
-	GetProjection();
+	CameraChanged();
 }
 
 void Camera::SphericGoFar()
 {
 	_pos = _pos - _depth * _sphere.dr;
-	GetProjection();
+	CameraChanged();
 }
 
 void Camera::SphericGoDown()
@@ -120,7 +123,7 @@ void Camera::SphericGoDown()
 	_down = -up + _depth * glm::dot(up, _depth); // - (up - _depth*dot(_depth,up)
 	_down = glm::normalize(_down);
 	_pos += _sphere.lockPoint;
-	GetProjection();
+	CameraChanged();
 }
 
 void Camera::SphericGoUp() {
@@ -140,7 +143,7 @@ void Camera::SphericGoUp() {
 	_down = -up + _depth * glm::dot(up, _depth); // - (up - _depth*dot(_depth,up)
 	_down = glm::normalize(_down);
 	_pos += _sphere.lockPoint;
-	GetProjection();
+	CameraChanged();
 }
 
 void Camera::SphericGoRight()
@@ -170,7 +173,7 @@ void Camera::SphericGoRight()
 	result.y = _right.x * _sphere.sin_dphi + _right.y * _sphere.cos_dphi;
 	_right = result;
 
-	GetProjection();
+	CameraChanged();
 
 }
 
@@ -202,7 +205,7 @@ void Camera::SphericGoLeft()
 	result.y =-_right.x * _sphere.sin_dphi + _right.y * _sphere.cos_dphi;
 	_right = result;
 
-	GetProjection();
+	CameraChanged();
 
 }
 
