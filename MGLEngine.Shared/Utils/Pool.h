@@ -4,7 +4,7 @@
 #include <list>
 #include <deque>
 #include "pointers.h"
-
+#include "GrowingCircularBuffer.h"
 template<class T>
 class Pool
 {
@@ -23,7 +23,7 @@ class Pool
 
 	std::deque<T> _heap;
 	std::deque<HandleData> _heapOfHandles;
-	std::deque<size_t> _availableIndices;
+	GrowingCircularBuffer<size_t> _availableIndices;
 
 
 public:

@@ -29,7 +29,7 @@ public:
 
 	std::vector<VulkanUboBufferElem> buffers; //contain the list of ubos. Each ubo has NFrameInFlight buffers allocate in sequence
 	std::vector<VulkanUboState> uboStates; //state for each ubo. 
-	std::deque<int> activeUboState; //which indices are active,
+	GrowingCircularBuffer<int> activeUboState; //which indices are active,
 
 	VulkanUboData(unsigned framesInFlight)
 		:NFramesInFlight(framesInFlight)
@@ -103,10 +103,10 @@ public:
 		{
 			activeUboState.pop_front();
 		}
-		int index = 0;
-		for (auto uboIndex : activeUboState)
+		
+		for (auto it = activeUboState.begin();it!=activeUboState.end();it++)
 		{
-			VulkanUboState& uboState = uboStates[uboIndex];
+			VulkanUboState& uboState = uboStates[*it];
 			VulkanUboBufferElem& buffer = buffers[uboState.bufferStartIndex + frameIndex];
 			if (buffer.dirty) //nothing to be done if not dirty
 			{
@@ -116,12 +116,11 @@ public:
 				if (uboState.dirtyFrames == 0)
 				{
 
-					activeUboState[index] = NULL_INDEX;
+					eassert(CheckAllBuffersClean(*it), "Inconsisteny found, all buffers should be clear, but at least one is dirty");
+					*it = NULL_INDEX;
 					uboState.inQueue = false;
-					eassert(CheckAllBuffersClean(uboIndex), "Inconsisteny found, all buffers should be clear, but at least one is dirty");
 				}
 			}
-			index++;
 
 		}
 

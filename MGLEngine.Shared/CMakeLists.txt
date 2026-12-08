@@ -127,9 +127,13 @@ add_library(${PROJECT_NAME} STATIC
    "Resources/ImageLoader.cpp"
    "Utils/glm_extensions.cpp"
    "Utils/glm_extensions.h"
-   "Utils/string.h" "Utils/string.cpp" "Interfaces/IGraphicLibrary.h" "Shaders/ShaderConfiguration.h" "Shaders/ShaderContext.cpp" "AppBuilder.h" "AppBuilder.cpp" "Resources/ResourceLoader.h" "Resources/FreeTypeLoader.h" "Resources/FreeTypeLoader.cpp" "Resources/ResourceManager.h" "Resources/ResourceManager.cpp"   "Interfaces/ITexImage.h" "Interfaces/GLID.h" "Interfaces/RenderSerializationContext.cpp" "Interfaces/IEngineContext.h" "Container/MGLContainer.h" "Utils/numeric_vector_functions.h" "Interfaces/IMesh3D.h"  "Shaders/Color3D/VertexColor3D.h" "Shaders/Color3D/VertexColor3D.cpp" "Scene/Camera.h" "Scene/Camera.cpp" "Events/KeyboardSource.h" "Utils/Pool.h" "Scene/CameraInputMapping.h" "Scene/CameraInputMapping.cpp" "Utils/math.h" "Events/KeyboardSource.cpp" "Shaders/PhongLight/PhongLight.h" "Shaders/PhongLight/PhongLight.cpp" "Scene/Light.h" "Mesh/NormalsAdapter.h" "Utils/MeshUtils.h" "Utils/MeshUtils.cpp" "Mesh/OrthoBox3DN.h" "Utils/MeshUtilsModels.h" "Shaders/Std430Types.h" "Utils/StructOffsetMap.h" "Scene/Scene.cpp" "Events/IMGLEvents.h" "CommandQueue/CommandQueue.h" "Utils/LambdaWrapper.h")
+   "Utils/string.h" 
+   "Utils/string.cpp" 
+   "Interfaces/IGraphicLibrary.h" 
+   "Shaders/ShaderConfiguration.h" "Shaders/ShaderContext.cpp" "AppBuilder.h" "AppBuilder.cpp" "Resources/ResourceLoader.h" "Resources/FreeTypeLoader.h" "Resources/FreeTypeLoader.cpp" "Resources/ResourceManager.h" "Resources/ResourceManager.cpp"   "Interfaces/ITexImage.h" "Interfaces/GLID.h" "Interfaces/RenderSerializationContext.cpp" "Interfaces/IEngineContext.h" "Container/MGLContainer.h" "Utils/numeric_vector_functions.h" "Interfaces/IMesh3D.h"  "Shaders/Color3D/VertexColor3D.h" "Shaders/Color3D/VertexColor3D.cpp" "Scene/Camera.h" "Scene/Camera.cpp" "Events/KeyboardSource.h" "Utils/Pool.h" "Scene/CameraInputMapping.h" "Scene/CameraInputMapping.cpp" "Utils/math.h" "Events/KeyboardSource.cpp" "Shaders/PhongLight/PhongLight.h" "Shaders/PhongLight/PhongLight.cpp" "Scene/Light.h" "Mesh/NormalsAdapter.h" "Utils/MeshUtils.h" "Utils/MeshUtils.cpp" "Mesh/OrthoBox3DN.h" "Utils/MeshUtilsModels.h" "Shaders/Std430Types.h" "Utils/StructOffsetMap.h" "Scene/Scene.cpp" "Events/IMGLEvents.h" "CommandQueue/CommandQueue.h" "Utils/LambdaWrapper.h")
 find_package(Stb REQUIRED)
 find_package(Freetype REQUIRED)
+find_package(Boost REQUIRED)
 target_link_libraries(${PROJECT_NAME} PUBLIC Freetype::Freetype)
 target_include_directories(MGLEngine.Shared PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../)
 target_include_directories(${PROJECT_NAME} PRIVATE ${Stb_INCLUDE_DIR})

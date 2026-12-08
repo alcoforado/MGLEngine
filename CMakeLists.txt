@@ -141,6 +141,7 @@ install_if_not_found("Freetype" "freetype")
 install_if_not_found("Catch2" "catch2")
 install_if_not_found("boost_stacktrace_basic" "boost-stacktrace")
 install_if_not_found("boost_beast" "boost-beast")
+install_if_not_found("boost_circular_buffer" "boost-circular-buffer")
 
 
 
