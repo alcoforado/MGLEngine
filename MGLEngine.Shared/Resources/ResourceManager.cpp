@@ -88,7 +88,11 @@ void ResourceManager::LoadAllResources()
 
 	for (auto& ubo : _pGlobalBindingsTable->GetUboBindings())
 	{
-		ubo.glId = _gl.CreateUbo(ubo.binding, ubo.sizeOfDataType,ubo.initValue);
+		if (ubo.HasDynamicArray())
+		{
+
+		}
+		ubo.glId = _gl.CreateUbo(ubo.binding, ubo.totalSize(), ubo.initValue);
 	}
 };
 

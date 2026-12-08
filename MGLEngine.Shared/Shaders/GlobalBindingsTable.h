@@ -63,7 +63,7 @@ public:
 		eassert(it->second.type == BindedTypeEnum::UBO, std::format("Binding {} is not a UBO", binding));
 		UboBinding& ubo = _vUbos[it->second.index];
 
-		eassert(ubo.IsSSBO(), "Ubo not created as a dynamic buffer");
+		eassert(ubo.HasDynamicArray(), "Ubo not created as a dynamic buffer");
 		eassert(ubo.typeIndex == typeid(TArray).hash_code(), "Incompatible types why initializing ssbo");
 		eassert(ubo.dynamicArrayElemTypeIndex == typeid(TElement).hash_code(), "Incompatible array element type why initializing ssbo");
 		ubo.dynamicArraySize = elems.size();

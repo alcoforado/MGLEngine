@@ -108,11 +108,14 @@ public:
 	ShaderStage stage;
 	std::vector<std::byte> initValue;
 
-	bool IsSSBO() const { return dynamicArraySize>0; }
+	bool HasDynamicArray() const { return dynamicArrayElemSize >0; }
 	size_t dynamicArraySize=0;
 	size_t dynamicArrayElemTypeIndex=0;
 	size_t dynamicArrayElemSize=0;
 
+	size_t totalSize() const {
+		return sizeOfDataType + dynamicArraySize * dynamicArrayElemSize;
+	}
 
 	virtual bool Compatible(ResourceBindingBase& b1) const
 	{

@@ -61,7 +61,7 @@ size_t GlobalBindingsTable::CountSSBO()
 	size_t count = 0;
 	for (auto& ubo : GetUboBindings())
 	{
-		if (ubo.IsSSBO())
+		if (ubo.HasDynamicArray())
 		{
 			count++;
 		}

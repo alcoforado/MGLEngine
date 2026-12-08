@@ -53,12 +53,22 @@ public:
 	}
 
 	template<typename T>
-	void SetSSboDynamicArray(unsigned  binding, size_t index, void(*ptr)(T*))
+	void SetSSboDynamicArray(unsigned  binding, size_t index, std::function<void(T*)> &&f)
 	{
 		auto& ssbo = _resourceManager.GetGlobalBindingsTable()->GetUboBinding(binding);
 		eassert(index < ssbo.dynamicArraySize, "SSBO dynamic array overflow");
 		eassert(ssbo.dynamicArrayElemTypeIndex == typeid(T).hash_code(),"SSBO Array Element type mismatch");
+		
+		
+		_queues.ssboWriteCommands.push_back(SsboWriteDynamicArrayCommand{
+			.writer = [lf = std::move(f)](void* buffer) {
+				T* data = static_cast<T*>(buffer);
+				lf(data);
+			},
+			.elemIndex = index,
+			.glId = ssbo.glId
 
+		});
 
 
 	}

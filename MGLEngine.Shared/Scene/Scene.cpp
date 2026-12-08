@@ -43,16 +43,11 @@ void Scene::Initialize(ResourceManager &resMngr, IMGLEvents &events)
 			for (unsigned i : this->_lightsMovingWithCameraIndices)
 			{
 				glm::vec4 pos = glm::vec4(_lights[i].pos + glm::vec3(cam.Pos()), 1.0);
-				std::function<void(Std430LightArray::Std430Light*)> f= [pos](Std430LightArray::Std430Light* pLight)
+				
+				events.GetCommandDispatcher().SetSSboDynamicArray<Std430LightArray::Std430Light>(UboBindingCollection::Lights.binding, i, [pos](Std430LightArray::Std430Light* pLight)
 				{
 					pLight->position += pos;
-				};
-				/*events.GetCommandDispatcher().SetSSboDynamicArray(UboBindingCollection::Lights.binding, i, [pos](Std430LightArray::Std430Light* pLight)
-				{
-					pLight->position += pos;
-				});*/
-
-				events.GetCommandDispatcher().SetSSboDynamicArray(UboBindingCollection::Lights.binding, i, std::forward(f));
+				});
 		
 			}
 		});

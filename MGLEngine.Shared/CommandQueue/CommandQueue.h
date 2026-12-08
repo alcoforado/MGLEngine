@@ -14,7 +14,7 @@ using  SetMemHandler = std::function<void(void* mapped_dst)>;
 class SsboWriteDynamicArrayCommand {
 public:
 	SetMemHandler writer;
-	size_t index;
+	size_t elemIndex;
 	GLID glId;
 };
 

@@ -318,7 +318,7 @@ void VulkanGL::CreateDescriptorSetLayout(GlobalBindingsTable& tbl)
 	{
 		VkDescriptorSetLayoutBinding layout{
 			.binding = ubo.binding,
-			.descriptorType = ubo.IsSSBO() ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+			.descriptorType = ubo.HasDynamicArray() ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
 			.descriptorCount = 1,
 			.stageFlags = VulkanMappings::Map(ubo.stage),
 			.pImmutableSamplers = nullptr,

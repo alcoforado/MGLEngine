@@ -22,31 +22,32 @@ struct VulkanUboState {
 
 class VulkanUboData
 {
-	unsigned framesInFlight;
+	unsigned NFramesInFlight;
 	static const int NULL_INDEX = -1;
 
 public:
 
-	std::vector<VulkanUboBufferElem> buffers;
-	std::vector<VulkanUboState> uboStates;
-	std::deque<int> activeUboState;
+	std::vector<VulkanUboBufferElem> buffers; //contain the list of ubos. Each ubo has NFrameInFlight buffers allocate in sequence
+	std::vector<VulkanUboState> uboStates; //state for each ubo. 
+	std::deque<int> activeUboState; //which indices are active,
 
 	VulkanUboData(unsigned framesInFlight)
-		:framesInFlight(framesInFlight)
+		:NFramesInFlight(framesInFlight)
 	{
 
 	}
 
 	size_t AddUbo(const std::vector<s_ptr<VulkanBuffer>>& uboBuffers)
 	{
-		eassert(uboBuffers.size() == framesInFlight, "Expect buffers size equal to frames in flight ");
+		eassert(uboBuffers.size() == NFramesInFlight, "Expect buffers size equal to frames in flight ");
 		auto resultIndex = uboStates.size();
+		//create new ubo
 		uboStates.push_back(VulkanUboState{
-			.bufferStartIndex = buffers.size(),
-			.inQueue = false,
-			.dirtyFrames = 0
+			.bufferStartIndex = buffers.size(), //index where the buffers of the ubo starts in the buffers vector. Each ubo has NFramesInFlight
+			.inQueue = false, //nothing to process yet
+			.dirtyFrames = 0  //no frame needs updated
 			});
-
+		//add the buffers for this new ubo NFrameInFlight times
 		for (auto b : uboBuffers)
 		{
 			buffers.push_back(VulkanUboBufferElem{
@@ -57,6 +58,7 @@ public:
 		}
 		return resultIndex;
 	}
+
 	//data will be garbage after it
 	void AddAssignment(int uboIndex, VecOfBytesHandle data)
 	{
@@ -71,18 +73,18 @@ public:
 
 		//first of all, dirt all buffers
 		size_t k = uboState.bufferStartIndex;
-		for (unsigned i = 0; i < framesInFlight; i++)
+		for (unsigned i = 0; i < NFramesInFlight; i++)
 		{
 			buffers[k++].dirty = true;
 		}
-		uboState.dirtyFrames = this->framesInFlight;
+		uboState.dirtyFrames = this->NFramesInFlight;
 		uboState.valueToCopy = data;
 	}
 
 	bool CheckAllBuffersClean(unsigned index) {
 		auto& uboState = uboStates[index];
 		size_t k = uboState.bufferStartIndex;
-		for (unsigned i = 0; i < framesInFlight; i++)
+		for (unsigned i = 0; i < NFramesInFlight; i++)
 		{
 			if (buffers[k++].dirty)
 			{
@@ -95,7 +97,7 @@ public:
 
 	void ProcessAssignment(unsigned frameIndex)
 	{
-		eassert(frameIndex < framesInFlight, "Invalid frame index");
+		eassert(frameIndex < NFramesInFlight, "Invalid frame index");
 		//First clean the kitchen, befor adding dishes.
 		while (!activeUboState.empty() && activeUboState.front() == NULL_INDEX)
 		{
