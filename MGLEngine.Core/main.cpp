@@ -22,8 +22,9 @@ void Example4(MGLEngine& engine)
 	auto rectDraw2 = VertexColor2D(engine, rect2, { glm::vec4(1,1,0,1),glm::vec4(1,1,0,1),glm::vec4(1,0,1,1),glm::vec4(1,0,0,1) });
 	engine.OnFrameTick().Subscribe([&engine](const TickEvent& event) {
 		auto m = glm::mat2(1.0f);
-		const float  rate = static_cast<float>(2 * M_PI / 360.0);
-		float rad = (event.tick % 360) * rate;
+		int subdivisions = 3600;
+		const float  rate = static_cast<float>(2 * M_PI / subdivisions);
+		float rad = (event.tick % subdivisions) * rate;
 		engine.GetCommandDispatcher().SetUbo(
 			Bindings::COLOR2D_MATRIX,
 			Std140Mat2(GLMExtensions::RotateMat2(rad)));
@@ -86,7 +87,7 @@ int main()
 
 		auto pEngine = app.Init();
 
-		Example6(*pEngine);
+		Example4(*pEngine);
 
 
 	}
