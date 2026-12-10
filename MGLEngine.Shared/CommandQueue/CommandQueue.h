@@ -4,18 +4,19 @@
 #include <variant>
 
 using  LambdaWriter = std::function<void(void* mapped_dst)>;
-using  VectorBytes = Pool<std::vector<std::byte> >::Handle;
+using  VectorBytesWriter = Pool<std::vector<std::byte> >::Handle;
 class SsboSetDynamicArrayCommand {
 public:
 	LambdaWriter writer;
 	size_t elemIndex;
-	
+
 };
 
+using  BufferWriter = std::variant<VectorBytesWriter, SsboSetDynamicArrayCommand>;
 class UboWriteCommand {
 
 public:
-	std::variant<VectorBytes, SsboSetDynamicArrayCommand> data;
+	BufferWriter data;
 	GLID glId;
 };
 

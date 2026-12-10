@@ -52,7 +52,8 @@ public:
 	
 	//Flush the content to CPU
 	void Flush();
-
+	void Flush(size_t startByteOffset, size_t sizeInBytes);
+	bool IsMemoryCoherent();
 	void Delete();
 	
 

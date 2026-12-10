@@ -4,6 +4,7 @@
 #include <MGLEngine.Shared/Utils/eassert.h>
 #include <MGLEngine.Shared/Utils/pointers.h>
 #include <MGLEngine.Shared/Utils/Pool.h>
+#include <MGLEngine.Shared/CommandQueue/CommandQueue.h>
 #include <MGLEngine.Vulkan/VulkanContext/VulkanBuffer.h>
 #include <stddef.h>
 
@@ -19,7 +20,7 @@ struct VulkanUbo {
 
 struct UboWriteOperation {
 	size_t vulkanBuffersStartIndex;
-	VecOfBytesHandle valueToCopy;
+	BufferWriter writter;
 	size_t dirtyFrames; // number of dirty frames
 };
 
@@ -62,12 +63,13 @@ public:
 	}
 
 	//data will be garbage after it
-	void ScheduleWriteOperation(int uboIndex, VecOfBytesHandle data)
+	void ScheduleWriteOperation(const UboWriteCommand &cmd)
 	{
 		
 		writes.push_back(UboWriteOperation{
-			.vulkanBuffersStartIndex = uboIndex * NFramesInFlight,
-			.valueToCopy = data,
+			.vulkanBuffersStartIndex = cmd.glId.index * NFramesInFlight,
+
+			.writter = cmd.data,
 			.dirtyFrames = 3
 		});
 	}
@@ -95,8 +97,23 @@ public:
 				continue; //this write op already wrote to this frame, nothing to do here,
 			
 			VulkanUboBufferElem& buffer = buffers[it->vulkanBuffersStartIndex + frameIndex];
-			buffer.pBuffer->CopyToGPU(it->valueToCopy->Data().data(), it->valueToCopy->Data().size());
-			
+
+			if (auto pVector = std::get_if<VectorBytesWriter>(&(it->writter)))
+			{
+				std::vector<std::byte>& bytes = (*pVector)->Data();
+				buffer.pBuffer->CopyToGPU(bytes.data(), bytes.size());
+			}
+			else if (auto pLambda = std::get_if<LambdaWriter>(&(it->writter)))
+			{
+				void *pData=buffer.pBuffer->Map();
+				(*pLambda)(pData);
+				buffer.pBuffer->Flush();
+
+			}
+			else
+			{
+				throw_error("Invalid Write Command");
+			}
 			
 			//once it reaches 0 it will be eventually deleted
 			it->dirtyFrames--;

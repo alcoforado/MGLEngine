@@ -43,7 +43,7 @@ public:
 
 		
 		
-		VectorBytes bytes = _vectorOfBytesPool.Allocate();
+		VectorBytesWriter bytes = _vectorOfBytesPool.Allocate();
 		
 		std::vector<std::byte>& buffer = bytes->Data();
 		buffer.resize(sizeof(T));

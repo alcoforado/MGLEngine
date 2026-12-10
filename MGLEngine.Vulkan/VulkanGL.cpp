@@ -745,13 +745,9 @@ void MGL::VulkanGL::ProcessEngineCommandQueue(const CommandQueue &queue)
 {
 	for (auto& cmd : queue.uboCommands)
 	{
-		this->_ubos.ScheduleWriteOperation(cmd.glId.index, cmd.dataHandle);
+		this->_ubos.ScheduleWriteOperation(cmd);
 	}
-	for (auto& cmd : queue.ssboWriteCommands)
-	{
-
-	}
-	this->_ubos.ProcessWriteOperations(_currentFrameInFlight);
+	
 }
 
 

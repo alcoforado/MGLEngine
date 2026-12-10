@@ -33,6 +33,20 @@ void VulkanBuffer::Flush()
 
 
 //If the buffer is memory coherent calling vmaFlushAllocation will result in nothing
+}
+
+//Flush a subset of the vector memory. 
+//As a caller always assume the buffer needs to flush.
+//If the memory is host coherent than calling flush amount to nothing.
+void VulkanBuffer::Flush(size_t startByteOffset, size_t sizeInBytes)
+{
+	eassert(_pMappedData != nullptr, "Invalid Operation Flush: Buffer is not mapped, call the Map() function first");
+	eassert(startByteOffset + sizeInBytes <= _size, "Flush involves overflow");
+	VkResult result = vmaFlushAllocation(*_pAllocator, _allocation, startByteOffset, sizeInBytes);
+	AssertVulkanSuccess(result);
+
+
+	//If the buffer is memory coherent calling vmaFlushAllocation will result in nothing
 
 }
 
