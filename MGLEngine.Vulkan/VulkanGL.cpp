@@ -745,9 +745,13 @@ void MGL::VulkanGL::ProcessEngineCommandQueue(const CommandQueue &queue)
 {
 	for (auto& cmd : queue.uboCommands)
 	{
-		this->_ubos.AddAssignment(cmd.glId.index, cmd.dataHandle);
+		this->_ubos.ScheduleWriteOperation(cmd.glId.index, cmd.dataHandle);
 	}
-	this->_ubos.ProcessAssignment(_currentFrameInFlight);
+	for (auto& cmd : queue.ssboWriteCommands)
+	{
+
+	}
+	this->_ubos.ProcessWriteOperations(_currentFrameInFlight);
 }
 
 
@@ -902,12 +906,11 @@ GLID MGL::VulkanGL::CreateUbo(uint32_t binding, size_t sizeOfDataType,std::vecto
 {
 	eassert(sizeOfDataType > 0, std::format("Error on binding {}, size not defined", binding));
 	eassert(initValue.size() != 0, std::format("Error on binding {}, initValue not defined", binding));
-
+	eassert(sizeOfDataType == initValue.size(), std::format("Error on binding {}, initValue incompatible size", binding));
 	std::vector<s_ptr<VulkanBuffer>> buffers;
 	for (unsigned i=0;i<_nFramesInFlight;i++)
 	{
 		s_ptr<VulkanBuffer> pBuffer = _pMemoryAllocator->CreateUniformBuffer(sizeOfDataType);
-		pBuffer->Map();
 		pBuffer->CopyToGPU(initValue.data(), initValue.size());
 		buffers.push_back(pBuffer);
 	};

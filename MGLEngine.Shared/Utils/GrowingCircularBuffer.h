@@ -27,7 +27,7 @@ public:
         }
         cb_.push_back(item);
     }
-
+    bool empty() { return cb_.empty(); }
     void pop_front() { cb_.pop_front(); }
     T& front() { return cb_.front(); }
     const T& front() const { return cb_.front(); }

@@ -42,14 +42,18 @@ public:
 		eassert(uboBinding.typeIndex == typeid(T).hash_code(), "Ubo write command has incompatible types");
 
 		
+		
+		VectorBytes bytes = _vectorOfBytesPool.Allocate();
+		
+		std::vector<std::byte>& buffer = bytes->Data();
+		buffer.resize(sizeof(T));
+		std::memcpy(buffer.data(), &data, sizeof(T));
+
 		_queues.uboCommands.push_back(UboWriteCommand{
-			.dataHandle = _vectorOfBytesPool.Allocate(),
+			.data = bytes,
 			.glId = uboBinding.glId
 		});
 
-		std::vector<std::byte>& buffer = _queues.uboCommands.back().dataHandle->Data();
-		buffer.resize(sizeof(T));
-		std::memcpy(buffer.data(), &data, sizeof(T));
 	}
 
 	template<typename T>
@@ -60,15 +64,17 @@ public:
 		eassert(ssbo.dynamicArrayElemTypeIndex == typeid(T).hash_code(),"SSBO Array Element type mismatch");
 		
 		
-		_queues.ssboWriteCommands.push_back(SsboWriteDynamicArrayCommand{
-			.writer = [lf = std::move(f)](void* buffer) {
-				T* data = static_cast<T*>(buffer);
-				lf(data);
-			},
-			.elemIndex = index,
-			.glId = ssbo.glId
-
-		});
+		_queues.uboCommands.push_back(
+			UboWriteCommand{
+				.data = SsboSetDynamicArrayCommand{
+					.writer = [lf = std::move(f)](void* buffer) {
+						T* data = static_cast<T*>(buffer);
+						lf(data);
+					},
+					.elemIndex = index
+				},
+				.glId = ssbo.glId
+			});
 
 
 	}

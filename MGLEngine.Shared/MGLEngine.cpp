@@ -44,8 +44,7 @@ void MGLEngine::Run()
 	
 	
 
-	//Wiring Events
-	WiringEvents();
+	
 
 	auto glfwWindow = _pWindow->GLFWHandler();
 
@@ -76,8 +75,12 @@ void MGLEngine::LoadShaders()
 		_resourceManager.RegisterShaderBindings(shader);
 		_resourceManager.RegisterShapeResources(shader);
 	}
-	//
+	//light initialization basically
 	_scene.Initialize(_resourceManager,*this);
+	
+	//Wiring Events
+	WiringEvents();
+	
 	_resourceManager.LoadAllResources();
 	_gl.LoadShaders(_shaders, *_pMGLContainer);
 }
