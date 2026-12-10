@@ -103,10 +103,12 @@ public:
 				std::vector<std::byte>& bytes = (*pVector)->Data();
 				buffer.pBuffer->CopyToGPU(bytes.data(), bytes.size());
 			}
-			else if (auto pLambda = std::get_if<LambdaWriter>(&(it->writter)))
+			else if (auto pCommand = std::get_if<SsboSetDynamicArrayCommand>(&(it->writter)))
 			{
-				void *pData=buffer.pBuffer->Map();
-				(*pLambda)(pData);
+				eassert(buffer.pBuffer->IsMemoryCoherent(), "Lambda buffer writes require host-coherent memory");
+				eassert(pCommand->byteOffset < buffer.pBuffer->GetSizeInBytes(), "SSBO write offset out of range");
+				auto pData = static_cast<std::byte*>(buffer.pBuffer->Map());
+				pCommand->writer(pData + pCommand->byteOffset);
 				buffer.pBuffer->Flush();
 
 			}

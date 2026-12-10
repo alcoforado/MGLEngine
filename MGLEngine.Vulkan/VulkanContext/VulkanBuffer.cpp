@@ -50,6 +50,11 @@ void VulkanBuffer::Flush(size_t startByteOffset, size_t sizeInBytes)
 
 }
 
+bool VulkanBuffer::IsMemoryCoherent()
+{
+	return _buffer != VK_NULL_HANDLE && _memType.HostCoherent;
+}
+
 void VulkanBuffer::CopyToGPU(const void* pSrc, uint64_t sizeInBytes)
 {
 	eassert(_memType.HostVisible, std::format("This buffer is not host visible and cannot be mapped"));

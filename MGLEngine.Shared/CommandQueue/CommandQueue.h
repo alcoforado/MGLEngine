@@ -8,7 +8,7 @@ using  VectorBytesWriter = Pool<std::vector<std::byte> >::Handle;
 class SsboSetDynamicArrayCommand {
 public:
 	LambdaWriter writer;
-	size_t elemIndex;
+	size_t byteOffset;
 
 };
 

@@ -71,7 +71,7 @@ public:
 						T* data = static_cast<T*>(buffer);
 						lf(data);
 					},
-					.elemIndex = index
+					.byteOffset = ssbo.sizeOfDataType + index * ssbo.dynamicArrayElemSize
 				},
 				.glId = ssbo.glId
 			});
