@@ -87,7 +87,7 @@ int main()
 
 		auto pEngine = app.Init();
 
-		Example4(*pEngine);
+		Example5(*pEngine);
 
 
 	}
