@@ -184,7 +184,7 @@ struct DepthBuffer {
 			// Inherited via IGraphicLibrary
 			
 			GLID LoadTexture(ITexImage& img) override;
-			GLID CreateUbo(uint32_t binding, size_t sizeOfDataType, std::vector<std::byte>& initValue) override;
+			GLID CreateUbo(UboBinding& binding);
 			void CopyToUbo(const GLID& glId, const std::vector<std::byte>& value);
 
 			void LoadShaders(std::vector<ShaderContext>& shaders, MGLContainer &mglContainer) override;

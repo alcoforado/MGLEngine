@@ -4,16 +4,16 @@
 #include <MGLEngine.Shared/MGLEngine.h>
 #include <vector>
 #include <stddef.h>
-void Scene::Initialize(ResourceManager &resMngr, IMGLEvents &events)
+void Scene::Initialize(ResourceManager &resMngr)
 {
 	auto& tbl = *resMngr.GetGlobalBindingsTable();
 	isInitialized = true;
 	if (tbl.HasUboBinding(UboBindingCollection::Lights.binding))
 	{
-		
+
 		Std430LightArray ubo;
 		ubo.lightCount = _lights.size();
-		
+
 		std::vector<typename Std430LightArray::Std430Light> v;
 		v.reserve(_lights.size());
 		unsigned i = 0;
@@ -28,32 +28,41 @@ void Scene::Initialize(ResourceManager &resMngr, IMGLEvents &events)
 				});
 			i++;
 		}
-		tbl.SetDynamicArrayInitialValue(UboBindingCollection::Lights.binding,ubo,v);
-		
-		
+		tbl.SetDynamicArrayInitialValue(UboBindingCollection::Lights.binding, ubo, v);
 	}
-	//Event Subscribing
-	if (resMngr.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CameraTransform.binding))
-	{
-		events.OnCameraChange().Subscribe([&events,this](const Camera& cam) {
-			events.GetCommandDispatcher().SetUbo(
-				UboBindingCollection::CameraTransform.binding,
-				Std140Mat4(cam.GetProjection())
-			);
-			for (unsigned i : this->_lightsMovingWithCameraIndices)
-			{
-				glm::vec4 pos = glm::vec4(_lights[i].pos + glm::vec3(cam.Pos()), 1.0);
-				
-				events.GetCommandDispatcher().SetSSboDynamicArray<Std430LightArray::Std430Light>(UboBindingCollection::Lights.binding, i, [pos](Std430LightArray::Std430Light* pLight)
-				{
-					pLight->position += pos;
-				});
 		
-			}
-		});
+		
+		
+}
+	
+void Scene::WiringEvents(ResourceManager& resMngr, IMGLEvents& events)
+{
+	//Event Subscribing
+	eassert(isInitialized, "Scene not initialzied yet");
+	auto& tbl = *resMngr.GetGlobalBindingsTable();
+	if (tbl.HasUboBinding(UboBindingCollection::Lights.binding))
+	{
+
+		if (resMngr.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CameraTransform.binding))
+		{
+			events.OnCameraChange().Subscribe([&events, this](const Camera& cam) {
+
+				for (unsigned i : this->_lightsMovingWithCameraIndices)
+				{
+					glm::vec4 pos = glm::vec4(_lights[i].pos + glm::vec3(cam.Pos()), 1.0);
+
+					events.GetCommandDispatcher().SetSSboDynamicArray<Std430LightArray::Std430Light>(UboBindingCollection::Lights.binding, i, [pos](Std430LightArray::Std430Light* pLight)
+					{
+						pLight->position += pos;
+					});
+
+				}
+			});
+		}
 	}
 
+}
 	
 		
 
-}
+

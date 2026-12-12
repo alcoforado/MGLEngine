@@ -40,6 +40,7 @@ public:
 		auto& uboBinding = _resourceManager.GetGlobalBindingsTable()->GetUboBinding(binding);
 		eassert(uboBinding.sizeOfDataType == sizeof(T), "Ubo write command has incompatible sizes");
 		eassert(uboBinding.typeIndex == typeid(T).hash_code(), "Ubo write command has incompatible types");
+		eassert(!uboBinding.glId.Undefined(), "Trying to submit a command over a resource not yet initialized")
 
 		
 		
@@ -62,7 +63,8 @@ public:
 		auto& ssbo = _resourceManager.GetGlobalBindingsTable()->GetUboBinding(binding);
 		eassert(index < ssbo.dynamicArraySize, "SSBO dynamic array overflow");
 		eassert(ssbo.dynamicArrayElemTypeIndex == typeid(T).hash_code(),"SSBO Array Element type mismatch");
-		
+		eassert(!ssbo.glId.Undefined(),"Trying to submit a command over a resource not yet initialized")
+
 		
 		_queues.uboCommands.push_back(
 			UboWriteCommand{

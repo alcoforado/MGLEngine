@@ -258,87 +258,7 @@ void MGL::VulkanGL::CreateCommandPool()
 
 }
 
-void VulkanGL::CreateDescritorPool(GlobalBindingsTable& tbl)
-{
-	std::vector<VkDescriptorPoolSize> poolSizes;
 
-	if (tbl.GetSampler2DBindings().size() > 0)
-	{
-		poolSizes.push_back(VkDescriptorPoolSize{
-			.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-			.descriptorCount = static_cast<uint32_t>(tbl.GetSampler2DBindings().size()*_nFramesInFlight)
-			});
-	}
-	
-	size_t nSSBO = tbl.CountSSBO();
-	if (nSSBO > 0)
-	{
-		poolSizes.push_back(VkDescriptorPoolSize{
-			.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-			.descriptorCount = static_cast<uint32_t>(nSSBO * _nFramesInFlight)
-			});
-	}
-	if (tbl.GetUboBindings().size() - nSSBO > 0)
-	{
-		poolSizes.push_back(VkDescriptorPoolSize{
-			.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-			.descriptorCount = static_cast<uint32_t>(tbl.GetUboBindings().size() * _nFramesInFlight)
-		});
-	}
-	
-
-
-	VkDescriptorPoolCreateInfo poolInfo{};
-	poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-	poolInfo.poolSizeCount = static_cast<uint32_t>(poolSizes.size());
-	poolInfo.pPoolSizes = poolSizes.data();
-	poolInfo.maxSets = _nFramesInFlight;
-
-	auto vkResult = vkCreateDescriptorPool(_pLogicalDevice->GetHandle(), &poolInfo, nullptr, &_descriptorPool);
-	AssertVulkanSuccess(vkResult);
-
-}
-
-void VulkanGL::CreateDescriptorSetLayout(GlobalBindingsTable& tbl)
-{
-	std::vector<VkDescriptorSetLayoutBinding> vulkanBindings;
-	for (const auto& sampler : tbl.GetSampler2DBindings())
-	{
-		VkDescriptorSetLayoutBinding layout{
-			.binding = sampler.binding,
-			.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-			.descriptorCount = 1,
-			.stageFlags =  VK_SHADER_STAGE_FRAGMENT_BIT,
-			.pImmutableSamplers = nullptr,
-		};
-		vulkanBindings.push_back(layout);
-	};
-
-	for (const auto& ubo : tbl.GetUboBindings())
-	{
-		VkDescriptorSetLayoutBinding layout{
-			.binding = ubo.binding,
-			.descriptorType = ubo.HasDynamicArray() ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-			.descriptorCount = 1,
-			.stageFlags = VulkanMappings::Map(ubo.stage),
-			.pImmutableSamplers = nullptr,
-		};
-		vulkanBindings.push_back(layout);
-	}
-
-
-	//Finally assign all the layouts
-	VkDescriptorSetLayoutCreateInfo layoutInfo{
-		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-		.bindingCount = static_cast<uint32_t>(vulkanBindings.size()),
-		.pBindings = vulkanBindings.data()
-	};
-
-	//Create Descrirptor Set Layout
-	auto vkResult = vkCreateDescriptorSetLayout(_pLogicalDevice->GetHandle(), &layoutInfo, nullptr, &_descriptorSetLayout);
-	AssertVulkanSuccess(vkResult);
-
-}
 
 void MGL::VulkanGL::CreateBindedResources(GlobalBindingsTable& tbl)
 {
@@ -348,88 +268,6 @@ void MGL::VulkanGL::CreateBindedResources(GlobalBindingsTable& tbl)
 
 
 	}
-}
-
-
-void MGL::VulkanGL::CreateDescriptorSets()
-{
-	std::vector< VkDescriptorSetLayout> layouts(_nFramesInFlight, _descriptorSetLayout);
-	VkDescriptorSetAllocateInfo allocInfo{};
-	allocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-	allocInfo.descriptorPool = _descriptorPool;
-	allocInfo.descriptorSetCount = _nFramesInFlight;
-	allocInfo.pSetLayouts = layouts.data();
-
-	_vkDescriptorSets.resize(_nFramesInFlight);
-	auto result = vkAllocateDescriptorSets(_pLogicalDevice->GetHandle(), &allocInfo, _vkDescriptorSets.data());
-	AssertVulkanSuccess(result);
-}
-
-void MGL::VulkanGL::UpdateDescriptorSets(GlobalBindingsTable& tbl)
-{
-
-
-	std::vector<VkWriteDescriptorSet> writes;
-	writes.reserve(tbl.NBindings()*_nFramesInFlight);
-	std::deque<VkDescriptorImageInfo> imgInfos;
-	std::deque<VkDescriptorBufferInfo> bufferInfos;
-	uint32_t frameIndex = 0;
-	for (auto ds : _vkDescriptorSets)
-	{
-
-		for (const auto& sampler : tbl.GetSampler2DBindings())
-		{
-			eassert(!sampler.glId.Undefined(), "Sampler Undefined");
-
-			VkDescriptorImageInfo imageInfo{};
-			imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-			imageInfo.imageView = _vImages[sampler.resources[0].glId.index].view;
-			imageInfo.sampler = _vSamplers[sampler.glId.index];
-			imgInfos.push_back(imageInfo);
-
-			VkWriteDescriptorSet write{};
-
-			write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-			write.pNext = nullptr;
-			write.dstSet = ds;
-			write.dstBinding = sampler.binding;
-			write.dstArrayElement = 0;
-			write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-			write.descriptorCount = 1;
-			write.pImageInfo = &(imgInfos.back());
-			writes.push_back(write);
-		};
-
-
-		for (const auto& ubo : tbl.GetUboBindings())
-		{
-			eassert(!ubo.glId.Undefined(), "UBO not created yet");
-
-			VkDescriptorBufferInfo bufferInfo{};
-			bufferInfo.buffer = _ubos.GetBuffer(frameIndex,ubo.glId.index)->GetHandle();
-			bufferInfo.offset = 0;
-			bufferInfo.range = ubo.sizeOfDataType;
-			bufferInfos.push_back(bufferInfo);
-
-			VkWriteDescriptorSet write{};
-
-			write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-			write.pNext = nullptr;
-			write.dstSet = ds;
-			write.dstBinding = ubo.binding;
-			write.dstArrayElement = 0;
-			write.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;;
-			write.descriptorCount = 1;
-			write.pBufferInfo= &(bufferInfos.back());
-			writes.push_back(write);
-		};
-
-
-		frameIndex++;
-	}
-	vkUpdateDescriptorSets(_pLogicalDevice->GetHandle(), static_cast<uint32_t>(writes.size()), writes.data(), 0, nullptr);
-
-
 }
 
 
@@ -784,7 +622,6 @@ void MGL::VulkanGL::Draw(std::vector<ShaderContext>& shaders, MGLContainer& mglC
 
 	for (auto& ctx : shaders)
 	{
-		
 		Serialize(ctx, mglContainer);
 		WriteCommandBuffer(_currentFrameInFlight,ctx, *pCommandBuffer,mglContainer);
 	}
@@ -813,10 +650,173 @@ void MGL::VulkanGL::Draw(std::vector<ShaderContext>& shaders, MGLContainer& mglC
 
 
 
+#pragma region DescriporSet Configurations
+
+void VulkanGL::CreateDescritorPool(GlobalBindingsTable& tbl)
+{
+	std::vector<VkDescriptorPoolSize> poolSizes;
+
+	if (tbl.GetSampler2DBindings().size() > 0)
+	{
+		poolSizes.push_back(VkDescriptorPoolSize{
+			.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+			.descriptorCount = static_cast<uint32_t>(tbl.GetSampler2DBindings().size() * _nFramesInFlight)
+			});
+	}
+
+	size_t nSSBO = tbl.CountSSBO();
+	if (nSSBO > 0)
+	{
+		poolSizes.push_back(VkDescriptorPoolSize{
+			.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+			.descriptorCount = static_cast<uint32_t>(nSSBO * _nFramesInFlight)
+			});
+	}
+	if (tbl.GetUboBindings().size() - nSSBO > 0)
+	{
+		poolSizes.push_back(VkDescriptorPoolSize{
+			.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+			.descriptorCount = static_cast<uint32_t>(tbl.GetUboBindings().size() * _nFramesInFlight)
+			});
+	}
 
 
 
+	VkDescriptorPoolCreateInfo poolInfo{};
+	poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+	poolInfo.poolSizeCount = static_cast<uint32_t>(poolSizes.size());
+	poolInfo.pPoolSizes = poolSizes.data();
+	poolInfo.maxSets = _nFramesInFlight;
 
+	auto vkResult = vkCreateDescriptorPool(_pLogicalDevice->GetHandle(), &poolInfo, nullptr, &_descriptorPool);
+	AssertVulkanSuccess(vkResult);
+
+}
+
+void VulkanGL::CreateDescriptorSetLayout(GlobalBindingsTable& tbl)
+{
+	std::vector<VkDescriptorSetLayoutBinding> vulkanBindings;
+	for (const auto& sampler : tbl.GetSampler2DBindings())
+	{
+		VkDescriptorSetLayoutBinding layout{
+			.binding = sampler.binding,
+			.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+			.descriptorCount = 1,
+			.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+			.pImmutableSamplers = nullptr,
+		};
+		vulkanBindings.push_back(layout);
+	};
+
+	for (const auto& ubo : tbl.GetUboBindings())
+	{
+		VkDescriptorSetLayoutBinding layout{
+			.binding = ubo.binding,
+			.descriptorType = ubo.HasDynamicArray() ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+			.descriptorCount = 1,
+			.stageFlags = VulkanMappings::Map(ubo.stage),
+			.pImmutableSamplers = nullptr,
+		};
+		vulkanBindings.push_back(layout);
+	}
+
+
+	//Finally assign all the layouts
+	VkDescriptorSetLayoutCreateInfo layoutInfo{
+		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
+		.bindingCount = static_cast<uint32_t>(vulkanBindings.size()),
+		.pBindings = vulkanBindings.data()
+	};
+
+	//Create Descrirptor Set Layout
+	auto vkResult = vkCreateDescriptorSetLayout(_pLogicalDevice->GetHandle(), &layoutInfo, nullptr, &_descriptorSetLayout);
+	AssertVulkanSuccess(vkResult);
+
+}
+
+
+void MGL::VulkanGL::CreateDescriptorSets()
+{
+	std::vector< VkDescriptorSetLayout> layouts(_nFramesInFlight, _descriptorSetLayout);
+	VkDescriptorSetAllocateInfo allocInfo{};
+	allocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+	allocInfo.descriptorPool = _descriptorPool;
+	allocInfo.descriptorSetCount = _nFramesInFlight;
+	allocInfo.pSetLayouts = layouts.data();
+
+	_vkDescriptorSets.resize(_nFramesInFlight);
+	auto result = vkAllocateDescriptorSets(_pLogicalDevice->GetHandle(), &allocInfo, _vkDescriptorSets.data());
+	AssertVulkanSuccess(result);
+}
+
+void MGL::VulkanGL::UpdateDescriptorSets(GlobalBindingsTable& tbl)
+{
+
+
+	std::vector<VkWriteDescriptorSet> writes;
+	writes.reserve(tbl.NBindings() * _nFramesInFlight);
+	std::deque<VkDescriptorImageInfo> imgInfos;
+	std::deque<VkDescriptorBufferInfo> bufferInfos;
+	uint32_t frameIndex = 0;
+	for (auto ds : _vkDescriptorSets)
+	{
+
+		for (const auto& sampler : tbl.GetSampler2DBindings())
+		{
+			eassert(!sampler.glId.Undefined(), "Sampler Undefined");
+
+			VkDescriptorImageInfo imageInfo{};
+			imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			imageInfo.imageView = _vImages[sampler.resources[0].glId.index].view;
+			imageInfo.sampler = _vSamplers[sampler.glId.index];
+			imgInfos.push_back(imageInfo);
+
+			VkWriteDescriptorSet write{};
+
+			write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			write.pNext = nullptr;
+			write.dstSet = ds;
+			write.dstBinding = sampler.binding;
+			write.dstArrayElement = 0;
+			write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+			write.descriptorCount = 1;
+			write.pImageInfo = &(imgInfos.back());
+			writes.push_back(write);
+		};
+
+
+		for (const auto& ubo : tbl.GetUboBindings())
+		{
+			eassert(!ubo.glId.Undefined(), "UBO not created yet");
+
+			VkDescriptorBufferInfo bufferInfo{};
+			bufferInfo.buffer = _ubos.GetBuffer(frameIndex, ubo.glId.index)->GetHandle();
+			bufferInfo.offset = 0;
+			bufferInfo.range = ubo.sizeOfDataType;
+			bufferInfos.push_back(bufferInfo);
+
+			VkWriteDescriptorSet write{};
+
+			write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			write.pNext = nullptr;
+			write.dstSet = ds;
+			write.dstBinding = ubo.binding;
+			write.dstArrayElement = 0;
+			write.descriptorType = ubo.HasDynamicArray() ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+			write.descriptorCount = 1;
+			write.pBufferInfo = &(bufferInfos.back());
+			writes.push_back(write);
+		};
+
+
+		frameIndex++;
+	}
+	vkUpdateDescriptorSets(_pLogicalDevice->GetHandle(), static_cast<uint32_t>(writes.size()), writes.data(), 0, nullptr);
+
+
+}
+
+#pragma endregion
 
 #pragma region Texture Loading
 VkFormat MGL::VulkanGL::MapToVulkanFormat(ImageFormat format)
@@ -899,16 +899,25 @@ GLID MGL::VulkanGL::LoadTexture(ITexImage& img)
 }
 
 
-GLID MGL::VulkanGL::CreateUbo(uint32_t binding, size_t sizeOfDataType,std::vector<std::byte> &initValue)
+GLID MGL::VulkanGL::CreateUbo(UboBinding &ubo)
 {
-	eassert(sizeOfDataType > 0, std::format("Error on binding {}, size not defined", binding));
-	eassert(initValue.size() != 0, std::format("Error on binding {}, initValue not defined", binding));
-	eassert(sizeOfDataType == initValue.size(), std::format("Error on binding {}, initValue incompatible size", binding));
+	eassert(ubo.sizeOfDataType > 0, std::format("Error on binding {}, size not defined", ubo.name));
+	eassert(ubo.initValue.size() != 0, std::format("Error on binding {}, initValue not defined", ubo.name));
+	eassert(ubo.initValue.size() == ubo.totalSize(), std::format("Error initValue incompatible with ubo {} size", ubo.name));
 	std::vector<s_ptr<VulkanBuffer>> buffers;
+	
 	for (unsigned i=0;i<_nFramesInFlight;i++)
 	{
-		s_ptr<VulkanBuffer> pBuffer = _pMemoryAllocator->CreateUniformBuffer(sizeOfDataType);
-		pBuffer->CopyToGPU(initValue.data(), initValue.size());
+		s_ptr<VulkanBuffer> pBuffer = nullptr;
+		if (ubo.HasDynamicArray())
+		{
+			pBuffer = _pMemoryAllocator->CreateSSOBuffer(ubo.totalSize());
+		}
+		else {
+			pBuffer = _pMemoryAllocator->CreateUniformBuffer(ubo.totalSize());
+
+		}
+		pBuffer->CopyToGPU(ubo.initValue.data(), ubo.initValue.size());
 		buffers.push_back(pBuffer);
 	};
 	size_t index = _ubos.AddUbo(buffers);

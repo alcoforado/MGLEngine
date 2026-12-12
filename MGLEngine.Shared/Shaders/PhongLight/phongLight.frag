@@ -17,13 +17,6 @@ struct Light {
     float reserved3;
 };
 
-layout(set = 0, binding = 8, std140) uniform CamLight {
-     vec4 pos;
-     vec4 lcolor;
-     vec4 parameters;
-} camLight;
-
-
 layout(std430, set = 0, binding = 9) readonly buffer LightSSBO {
      uint lightCount;
      Light lights[];
@@ -50,13 +43,7 @@ void main() {
         lights[i].color.xyz,
         fragNormal,fragPos);
     }
-    lightVector+=phongLight(
-    camLight.pos.xyz,
-    camLight.parameters[0], //ambient light
-    camLight.lcolor.rgb,
-    fragNormal,
-    fragPos);
-
-
     outColor =vec4(lightVector*fragColor.rgb,1.0);
+    outColor =vec4(lightVector,1.0);
+
 }

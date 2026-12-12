@@ -15,7 +15,8 @@ public:
 		
 	}
 
-	void Initialize(ResourceManager &resMngr,IMGLEvents& events);
+	void Initialize(ResourceManager &resMngr);
+	void WiringEvents(ResourceManager& resMngr, IMGLEvents& events);
 	void AddLight(const PointLight& light) { 
 		eassert(!isInitialized, "Already Inititalized"); 
 		_lights.push_back(light); 

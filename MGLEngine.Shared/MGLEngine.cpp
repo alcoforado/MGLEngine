@@ -26,12 +26,18 @@ MGLEngine::~MGLEngine()
 
 void MGLEngine::WiringEvents()
 {
-	//Initialize Camera
-	this->_camera.SetCamera(_appConfig._pos, _appConfig._lookAt, _appConfig._up);
 	
-
 	
-	this->_pCamInputMapping = s_new<CameraInputMapping>(_camera,this->OnKeyboardPress(),this->OnFrameTick());
+	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CameraTransform.binding))
+	{
+		OnCameraChange().Subscribe([this](const Camera& cam) {
+			GetCommandDispatcher().SetUbo(
+				UboBindingCollection::CameraTransform.binding,
+				Std140Mat4(cam.GetProjection())
+			);
+		});
+		this->_pCamInputMapping = s_new<CameraInputMapping>(_camera, this->OnKeyboardPress(), this->OnFrameTick());
+	}
 	
 
 
@@ -75,13 +81,19 @@ void MGLEngine::LoadShaders()
 		_resourceManager.RegisterShaderBindings(shader);
 		_resourceManager.RegisterShapeResources(shader);
 	}
+
+	
+
 	//light initialization basically
-	_scene.Initialize(_resourceManager,*this);
+	_scene.Initialize(_resourceManager);
 	
 	//Wiring Events
-	WiringEvents();
-	
 	_resourceManager.LoadAllResources();
+	_scene.WiringEvents(_resourceManager, *this);
+	WiringEvents();
+	//Initialize Camera
+	this->_camera.SetCamera(_appConfig._pos, _appConfig._lookAt, _appConfig._up);
+
 	_gl.LoadShaders(_shaders, *_pMGLContainer);
 }
 

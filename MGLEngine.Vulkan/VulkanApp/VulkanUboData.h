@@ -70,7 +70,7 @@ public:
 			.vulkanBuffersStartIndex = cmd.glId.index * NFramesInFlight,
 
 			.writter = cmd.data,
-			.dirtyFrames = 3
+			.dirtyFrames = NFramesInFlight
 		});
 	}
 

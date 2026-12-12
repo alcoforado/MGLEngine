@@ -55,7 +55,7 @@ struct alignas(16) Std140Light : public std140
 
 
 
-struct alignas(16) Std430LightArray : public std140
+struct Std430LightArray : public std140
 {
 	struct Std430Light {
 		glm::vec4 position;
