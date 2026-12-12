@@ -21,5 +21,6 @@ class IGraphicLibrary {
 		virtual void Draw(std::vector<ShaderContext>& shaders, MGLContainer& container, const CommandQueue &queue)=0;
 		virtual GLID CreateUbo(UboBinding &ubo)=0;
 		virtual ~IGraphicLibrary() {}
+		virtual void* GetBufferContent(GLID resource) = 0;
 };
 

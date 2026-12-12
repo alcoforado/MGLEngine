@@ -61,6 +61,9 @@ void MGLEngine::Run()
 		this->frameTickEmitter.Emit();
 		_gl.Draw(_shaders, *_pMGLContainer,_commandQueue.GetCommandQueues());
 		_commandQueue.ClearQueue();
+		auto p=_resourceManager.GetUboData<Std430LightArray>(9);
+		//std::cout << std::format("<{} {} {}>",p->lights[0].color.x, p->lights[0].color.y, p->lights[0].color.z) << std::endl;
+
 	}
 
 }

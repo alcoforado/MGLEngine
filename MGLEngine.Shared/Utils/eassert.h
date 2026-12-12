@@ -41,7 +41,10 @@ public:
 
 #ifdef NDEBUG
 	#define eassert(EXPRESSION, MESSAGE) ((void)0)
+	#define eassertf(EXPRESSION, MESSAGE) ((void)0)
 #else
-	#define eassert(EXPRESSION, MESSAGE) if(!(EXPRESSION)) {  throw AssertionFailureException(#EXPRESSION, __FILE__, __LINE__, MESSAGE); }
+#define eassert(EXPRESSION, MESSAGE) if(!(EXPRESSION)) {  throw AssertionFailureException(#EXPRESSION, __FILE__, __LINE__, MESSAGE); }
+#define eassertf(EXPRESSION, MESSAGE, ...) if(!(EXPRESSION)) {  throw AssertionFailureException(#EXPRESSION, __FILE__, __LINE__, std::format(MESSAGE,__VA_ARGS__)); }
+	
 #endif
 

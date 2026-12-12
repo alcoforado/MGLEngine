@@ -19,6 +19,9 @@ struct Light {
 
 layout(std430, set = 0, binding = 9) readonly buffer LightSSBO {
      uint lightCount;
+     uint pad_0;
+     uint pad_1;
+     uint pad_2;
      Light lights[];
 };
 
@@ -29,6 +32,8 @@ vec3 phongLight(vec3 posLight, float ambientLight, vec3 colorLight, vec3 fragNor
     vec3 lightDir = normalize(posLight.xyz-fragPos);
     float diff = max(dot(fragNormal,lightDir),0.0); 
     vec3 diffuse=diff*colorLight.rgb;
+    vec3 reflection = (2*dot(lightDir,fragNormal))*fragNormal - lightDir;
+    
     return diffuse+ambient;
 }
 
@@ -44,6 +49,6 @@ void main() {
         fragNormal,fragPos);
     }
     outColor =vec4(lightVector*fragColor.rgb,1.0);
-    outColor =vec4(lightVector,1.0);
+    
 
 }

@@ -66,6 +66,9 @@ struct Std430LightArray : public std140
 		float reserved3;
 	};
 	unsigned lightCount;
+	unsigned pad_0;
+	unsigned pad_1;
+	unsigned pad_2;
 	Std430Light lights[];
 
 

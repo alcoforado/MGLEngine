@@ -648,7 +648,12 @@ void MGL::VulkanGL::Draw(std::vector<ShaderContext>& shaders, MGLContainer& mglC
 
 }
 
-
+void* MGL::VulkanGL::GetBufferContent(GLID resource)
+{
+	eassert(resource.type == GLID_VULKAN_TYPES::UBO, "This resource cannot have its memory accessed yet, implementatin missing");
+	eassert(resource.index < _ubos.buffers.size(), "Invalid Ubo index");
+	return _ubos.GetBuffer(_currentFrameInFlight,resource.index)->Map();
+}
 
 #pragma region DescriporSet Configurations
 
