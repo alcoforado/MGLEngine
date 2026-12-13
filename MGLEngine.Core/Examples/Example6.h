@@ -19,8 +19,14 @@
 void Example6(MGLEngine& engine)
 {
 	auto cube = OrthoBox3DN(1, 1, 1);
-	auto rectDraw = PhongLight(engine, cube, { 
-		ColorPalette::Blue});
+	auto rectDraw = PhongLight(engine, cube, {
+		ColorPalette::Green,ColorPalette::Green,ColorPalette::Green,ColorPalette::Green,
+		ColorPalette::Red,ColorPalette::Red,ColorPalette::Red,ColorPalette::Red,
+		ColorPalette::Blue,ColorPalette::Blue,ColorPalette::Blue,ColorPalette::Blue,
+		ColorPalette::Purple,ColorPalette::Purple,ColorPalette::Purple,ColorPalette::Purple,
+		ColorPalette::Yellow,ColorPalette::Yellow,ColorPalette::Yellow,ColorPalette::Yellow,
+		ColorPalette::Orange,ColorPalette::Orange,ColorPalette::Orange,ColorPalette::Orange
+		});
 	engine.Scene().AddLight(PointLight{
 		.pos = glm::vec3(0,0,0),
 		.color = glm::vec3(1,1,1),

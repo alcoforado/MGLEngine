@@ -14,6 +14,7 @@ public:
 		config.SetVerticeShader(color3D_vert, sizeof(color3D_vert));
 		config.SetFragmentShader(color3D_frag, sizeof(color3D_frag));
 		glm::mat4 m(1);
+		config.EnableDepth();
 		config.DeclareUbo(UboBindingCollection::CameraTransform, Std140Mat4(m));
 
 

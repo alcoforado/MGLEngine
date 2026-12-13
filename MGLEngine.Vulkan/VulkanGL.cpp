@@ -144,6 +144,7 @@ void MGL::VulkanGL::CreateDepthBufferOnce()
 		});
 
 	}
+
 	
 
 }
@@ -540,6 +541,19 @@ VulkanPipelineData VulkanGL::CreatePipeline(ShaderContext& ctx, GlobalBindingsTa
 	//pipelineRenderingInfo.depthAttachmentFormat = VK_FORMAT_D32_SFLOAT; // Optional
 
 
+	//Depth Create info
+	VkPipelineDepthStencilStateCreateInfo depthInfo = {};
+	depthInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+	depthInfo.pNext = nullptr;
+	depthInfo.depthTestEnable = VK_TRUE;
+	depthInfo.depthWriteEnable = VK_TRUE;
+	depthInfo.depthCompareOp = VK_COMPARE_OP_LESS;
+	depthInfo.depthBoundsTestEnable = VK_FALSE;
+	depthInfo.minDepthBounds = 0.0f; // Optional
+	depthInfo.maxDepthBounds = 1.0f; // Optional
+	depthInfo.stencilTestEnable = VK_FALSE;
+	
+
 
 	//Create Pipeline
 	VkGraphicsPipelineCreateInfo pipelineInfo = {};
@@ -563,7 +577,7 @@ VulkanPipelineData VulkanGL::CreatePipeline(ShaderContext& ctx, GlobalBindingsTa
 	pipelineInfo.layout = vkPipelineLayout;
 	pipelineInfo.basePipelineHandle = VK_NULL_HANDLE; // Optional
 	pipelineInfo.basePipelineIndex = -1; // Optional
-
+	pipelineInfo.pDepthStencilState = config.enableDepth ?  &depthInfo : nullptr ;
 	VkPipeline vkPipeline;
 	auto err1 = vkCreateGraphicsPipelines(_pLogicalDevice->GetHandle(), VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &vkPipeline);
 	AssertVulkanSuccess(err1);
