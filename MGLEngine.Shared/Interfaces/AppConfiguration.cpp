@@ -4,7 +4,7 @@
 AppConfiguration::AppConfiguration()
 {
 	AssetsRootPath = std::filesystem::current_path().string();
-	_pos = { 2,2,2 };
+	_pos = { 0,2,0 };
 	_lookAt = { 0,0,0 };
 	_up = {0, 0, 1};
 

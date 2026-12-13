@@ -82,7 +82,7 @@ int main()
 			config.SetDoubleBuffer();
 			config.SetVersion(4, 1, 0);
 			config.ImagesRoot("./assets");
-			config.SetCameraPosition({ 5,5,5 }, { 0,0,0 }, { 0,0,1 });
+			config.SetCameraPosition({ 4,0,0 }, { 0,0,0 }, { 0,0,1 });
 		});
 
 		auto pEngine = app.Init();

@@ -110,7 +110,7 @@ void Camera::SphericGoDown()
 {
 	auto pos  = _pos-_sphere.lockPoint; //origin translation to lockPoint
 	double rxy = hypot(pos.x, pos.y);
-	if (rxy < 0.00001*fabs(pos.z))
+	if (pos.z < 0.0 && rxy < 0.00001*fabs(pos.z))
 		return;
 	double aux = (_sphere.cos_dphi + pos.z * _sphere.sin_dphi / rxy);
 	if (aux < 0)
@@ -129,7 +129,7 @@ void Camera::SphericGoDown()
 void Camera::SphericGoUp() {
 	auto pos = _pos -_sphere.lockPoint; //origin translation to lockPoint
 	double rxy = hypot(pos.x, pos.y);
-	if (rxy < 0.00001 * fabs(pos.z))
+	if (pos.z >0 && rxy < 0.00001 * fabs(pos.z))
 		return;
 	double aux = (_sphere.cos_dphi - pos.z * _sphere.sin_dphi / rxy);
 	if (aux < 0)

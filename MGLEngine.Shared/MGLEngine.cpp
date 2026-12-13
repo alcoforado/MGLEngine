@@ -26,7 +26,15 @@ MGLEngine::~MGLEngine()
 
 void MGLEngine::WiringEvents()
 {
-	
+	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CamInfo.binding))
+	{
+		OnCameraChange().Subscribe([this](const Camera& cam) {
+			GetCommandDispatcher().SetUbo(
+				UboBindingCollection::CamInfo.binding,
+				Std140CamInfo{ .pos = glm::vec4(cam.Pos(),1) }
+			);
+		});
+	}
 	
 	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CameraTransform.binding))
 	{
@@ -41,15 +49,7 @@ void MGLEngine::WiringEvents()
 		this->_pCamInputMapping = s_new<CameraInputMapping>(_camera, this->OnKeyboardPress(), this->OnFrameTick());
 	}
 	
-	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CamInfo.binding))
-	{
-		OnCameraChange().Subscribe([this](const Camera& cam) {
-			GetCommandDispatcher().SetUbo(
-				UboBindingCollection::CamInfo.binding,
-				Std140CamInfo{ .pos = glm::vec4(cam.Pos(),1) }
-			);
-		});
-	}
+	
 
 
 }
@@ -71,7 +71,7 @@ void MGLEngine::Run()
 		this->frameTickEmitter.Emit();
 		_gl.Draw(_shaders, *_pMGLContainer,_commandQueue.GetCommandQueues());
 		_commandQueue.ClearQueue();
-		auto p=_resourceManager.GetUboData<Std430LightArray>(9);
+		//auto p=_resourceManager.GetUboData<Std430LightArray>(9);
 		//std::cout << std::format("<{} {} {}>",p->lights[0].color.x, p->lights[0].color.y, p->lights[0].color.z) << std::endl;
 
 	}
