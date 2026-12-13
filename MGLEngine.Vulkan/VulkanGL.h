@@ -51,8 +51,9 @@ struct PerImageBufferData {
 };
 
 struct RenderingInfo {
-	std::vector<VkRenderingAttachmentInfo> vAttachments;
 	VkRenderingAttachmentInfo depthAttachment;
+	VkRenderingAttachmentInfo colorAttachment;
+
 	VkRenderingInfo vkRenderingInfo;
 
 };

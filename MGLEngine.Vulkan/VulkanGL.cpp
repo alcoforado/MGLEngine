@@ -101,7 +101,7 @@ void MGL::VulkanGL::CreateSwapChain() {
 void MGL::VulkanGL::CreateDepthBufferOnce()
 {
 	auto nImages=_pSwapChain->NImages();
-	if (_depthBuffers.empty())
+	if (!_depthBuffers.empty())
 		return;
 	for (int i = 0; i < nImages; i++)
 	{
@@ -157,10 +157,14 @@ void MGL::VulkanGL::CreateRenderingInfo()
 		VkImageView imgView = _pSwapChain->GetImageViews()[i];
 		_vRenderingInfo.push_back(RenderingInfo{});
 		RenderingInfo& renderingInfo = _vRenderingInfo.back();
-		             // Set to a struct if using stencil
 
 		
-		VkRenderingAttachmentInfo colorAttachment{};
+
+
+
+		             // Set to a struct if using stencil
+		//Color Attachment
+		VkRenderingAttachmentInfo& colorAttachment = renderingInfo.colorAttachment;
 
 		colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
 		colorAttachment.imageView = imgView;
@@ -174,20 +178,10 @@ void MGL::VulkanGL::CreateRenderingInfo()
 		colorAttachment.clearValue.depthStencil.depth = 0.0;
 		colorAttachment.clearValue.depthStencil.stencil = 0;
 
-
-
-		renderingInfo.vkRenderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
-		renderingInfo.vkRenderingInfo.pNext = NULL;
-		renderingInfo.vkRenderingInfo.renderArea = { {0, 0}, {_pSwapChain->GetExtent2D().width, _pSwapChain->GetExtent2D().height} };
-		renderingInfo.vkRenderingInfo.layerCount = 1;
-		renderingInfo.vkRenderingInfo.pStencilAttachment = NULL;
-		renderingInfo.vAttachments.push_back(colorAttachment);
-		renderingInfo.vkRenderingInfo.colorAttachmentCount = static_cast<uint32_t>(renderingInfo.vAttachments.size());
-		renderingInfo.vkRenderingInfo.pColorAttachments = renderingInfo.vAttachments.data();
-
 		if (!_depthBuffers.empty()) //if we have depth buffer created
 		{
-			VkRenderingAttachmentInfo depthAttachment{};
+			VkRenderingAttachmentInfo& depthAttachment = renderingInfo.depthAttachment;
+
 			depthAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
 			depthAttachment.pNext = NULL;
 			depthAttachment.imageView = _depthBuffers[i].depthView;
@@ -195,12 +189,21 @@ void MGL::VulkanGL::CreateRenderingInfo()
 			depthAttachment.resolveMode = VK_RESOLVE_MODE_NONE;
 			depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;               // <-- Crucial for clearing depth
 			depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;             // Or DONT_CARE if not needed next frame
-			depthAttachment.clearValue.depthStencil.depth = 0.0;
+			depthAttachment.clearValue.depthStencil.depth = 1.0;
 			depthAttachment.clearValue.depthStencil.stencil = 0;
-			
-			renderingInfo.depthAttachment = depthAttachment;
 			renderingInfo.vkRenderingInfo.pDepthAttachment = &depthAttachment;
-		} 
+
+		}
+
+		renderingInfo.vkRenderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+		renderingInfo.vkRenderingInfo.pNext = NULL;
+		renderingInfo.vkRenderingInfo.renderArea = { { 0, 0 },{ _pSwapChain->GetExtent2D().width, _pSwapChain->GetExtent2D().height } };
+		renderingInfo.vkRenderingInfo.layerCount = 1;
+		renderingInfo.vkRenderingInfo.pStencilAttachment = NULL;
+		renderingInfo.vkRenderingInfo.colorAttachmentCount = 1;
+		renderingInfo.vkRenderingInfo.pColorAttachments = renderingInfo.
+
+
 		
 
 		
@@ -571,7 +574,6 @@ VulkanPipelineData VulkanGL::CreatePipeline(ShaderContext& ctx, GlobalBindingsTa
 	pipelineInfo.pViewportState = &ViewportState;
 	pipelineInfo.pRasterizationState = &Rasterizer;
 	pipelineInfo.pMultisampleState = &Multisampling;
-	pipelineInfo.pDepthStencilState = nullptr;
 	pipelineInfo.pColorBlendState = &ColorBlending;
 	pipelineInfo.pDynamicState = &DynamicState;
 	pipelineInfo.layout = vkPipelineLayout;
