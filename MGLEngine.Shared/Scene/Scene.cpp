@@ -53,7 +53,7 @@ void Scene::WiringEvents(ResourceManager& resMngr, IMGLEvents& events)
 
 					events.GetCommandDispatcher().SetSSboDynamicArray<Std430LightArray::Std430Light>(UboBindingCollection::Lights.binding, i, [pos](Std430LightArray::Std430Light* pLight)
 					{
-						pLight->position += pos;
+						pLight->position = pos;
 					});
 
 				}

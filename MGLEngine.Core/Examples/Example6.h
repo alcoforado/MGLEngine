@@ -18,7 +18,7 @@
 
 void Example6(MGLEngine& engine)
 {
-	auto cube = OrthoBox3DN(1, 1, 1);
+	auto cube = OrthoBox3DN(10, 10, 10);
 	auto rectDraw = PhongLight(engine, cube, { 
 		ColorPalette::Green,ColorPalette::Green,ColorPalette::Green,ColorPalette::Green,
 		ColorPalette::Red,ColorPalette::Red,ColorPalette::Red,ColorPalette::Red,
@@ -28,10 +28,11 @@ void Example6(MGLEngine& engine)
 		ColorPalette::Orange,ColorPalette::Orange,ColorPalette::Orange,ColorPalette::Orange
 		});
 	engine.Scene().AddLight(PointLight{
-		.pos = glm::vec3(2,2,2),
+		.pos = glm::vec3(0,0,0),
 		.color = glm::vec3(1,1,1),
-		.ambientStrength=0.1,
-		.positioning = LightPositioning::ABSOLUTE
+		.ambientStrength=0,
+		.positioning = LightPositioning::RELATIVE_TO_CAMERA
+
 	});
 
 	engine.Run();

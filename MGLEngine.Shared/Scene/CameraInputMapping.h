@@ -14,7 +14,9 @@ public:
 		KeyboardSource::Observable  &keyObservable,  
 		FrameTickSource::Observable &tickObservable) 
 	:_camera(cam) {
-		_camera.SetSphericLockMode(glm::vec3(0, 0, 0), 0.5, degToRad(1.0));
+		
+
+		_camera.SetSphericLockMode(glm::vec3(0, 0, 0), 0.1, degToRad(0.25));
 
 		keyObservable.Subscribe([this](const KeyboardEvent& ev) {
 			ProcessKey(ev);

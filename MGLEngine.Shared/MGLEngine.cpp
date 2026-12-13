@@ -36,10 +36,20 @@ void MGLEngine::WiringEvents()
 				Std140Mat4(cam.GetProjection())
 			);
 		});
+		//Initialize Camera
+		this->_camera.SetCamera(_appConfig._pos, _appConfig._lookAt, _appConfig._up);
 		this->_pCamInputMapping = s_new<CameraInputMapping>(_camera, this->OnKeyboardPress(), this->OnFrameTick());
 	}
 	
-
+	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CamInfo.binding))
+	{
+		OnCameraChange().Subscribe([this](const Camera& cam) {
+			GetCommandDispatcher().SetUbo(
+				UboBindingCollection::CamInfo.binding,
+				Std140CamInfo{ .pos = glm::vec4(cam.Pos(),1) }
+			);
+		});
+	}
 
 
 }
@@ -94,8 +104,7 @@ void MGLEngine::LoadShaders()
 	_resourceManager.LoadAllResources();
 	_scene.WiringEvents(_resourceManager, *this);
 	WiringEvents();
-	//Initialize Camera
-	this->_camera.SetCamera(_appConfig._pos, _appConfig._lookAt, _appConfig._up);
+	
 
 	_gl.LoadShaders(_shaders, *_pMGLContainer);
 }

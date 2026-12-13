@@ -54,7 +54,6 @@ struct alignas(16) Std140Light : public std140
 
 
 
-
 struct Std430LightArray : public std140
 {
 	struct Std430Light {
@@ -70,7 +69,8 @@ struct Std430LightArray : public std140
 	unsigned pad_1;
 	unsigned pad_2;
 	Std430Light lights[];
-
-
 };
 
+struct Std140CamInfo : public std140{
+	glm::vec4 pos;
+};

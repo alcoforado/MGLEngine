@@ -29,12 +29,11 @@ public:
 
 	};
 
-	static inline  StaticUboConfig<Std140Light> CamLight = {
+	static inline  StaticUboConfig<Std140CamInfo> CamInfo = {
 		.binding = 8,
-		.name = "Lights",
-		.frequency = FrequencyUsage::ONCE,
-		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE
-
+		.name = "CamInfo",
+		.frequency = FrequencyUsage::PER_FRAME,
+		.stage = ShaderStage::FRAGMENT_STAGE
 	};
 
 	static inline  StaticSSBOConfig<Std430LightArray, Std430LightArray::Std430Light> Lights = {
