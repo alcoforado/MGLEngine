@@ -55,7 +55,7 @@ void main() {
         lights[i].color.xyz,
         fragNormal,fragPos,camPos.xyz);
     }
-    outColor =vec4(lightVector*fragColor.rgb,1.0);
+    outColor =vec4(lightVector*fragColor.xyz,1.0);
     
 
 }

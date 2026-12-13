@@ -18,7 +18,7 @@
 
 void Example6(MGLEngine& engine)
 {
-	auto cube = OrthoBox3DN(10, 10, 10);
+	auto cube = OrthoBox3DN(1, 1, 1);
 	auto rectDraw = PhongLight(engine, cube, { 
 		ColorPalette::Green,ColorPalette::Green,ColorPalette::Green,ColorPalette::Green,
 		ColorPalette::Red,ColorPalette::Red,ColorPalette::Red,ColorPalette::Red,

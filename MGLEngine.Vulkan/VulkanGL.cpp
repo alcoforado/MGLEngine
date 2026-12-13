@@ -756,8 +756,6 @@ void MGL::VulkanGL::CreateDescriptorSets()
 
 void MGL::VulkanGL::UpdateDescriptorSets(GlobalBindingsTable& tbl)
 {
-
-
 	std::vector<VkWriteDescriptorSet> writes;
 	writes.reserve(tbl.NBindings() * _nFramesInFlight);
 	std::deque<VkDescriptorImageInfo> imgInfos;
@@ -797,7 +795,7 @@ void MGL::VulkanGL::UpdateDescriptorSets(GlobalBindingsTable& tbl)
 			VkDescriptorBufferInfo bufferInfo{};
 			bufferInfo.buffer = _ubos.GetBuffer(frameIndex, ubo.glId.index)->GetHandle();
 			bufferInfo.offset = 0;
-			bufferInfo.range = ubo.sizeOfDataType;
+			bufferInfo.range = ubo.totalSize();
 			bufferInfos.push_back(bufferInfo);
 
 			VkWriteDescriptorSet write{};
