@@ -191,7 +191,6 @@ void MGL::VulkanGL::CreateRenderingInfo()
 			depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;             // Or DONT_CARE if not needed next frame
 			depthAttachment.clearValue.depthStencil.depth = 1.0;
 			depthAttachment.clearValue.depthStencil.stencil = 0;
-			renderingInfo.vkRenderingInfo.pDepthAttachment = &depthAttachment;
 
 		}
 
@@ -199,9 +198,11 @@ void MGL::VulkanGL::CreateRenderingInfo()
 		renderingInfo.vkRenderingInfo.pNext = NULL;
 		renderingInfo.vkRenderingInfo.renderArea = { { 0, 0 },{ _pSwapChain->GetExtent2D().width, _pSwapChain->GetExtent2D().height } };
 		renderingInfo.vkRenderingInfo.layerCount = 1;
+		renderingInfo.vkRenderingInfo.viewMask = 0;
+		renderingInfo.vkRenderingInfo.pDepthAttachment = &renderingInfo.depthAttachment;
 		renderingInfo.vkRenderingInfo.pStencilAttachment = NULL;
 		renderingInfo.vkRenderingInfo.colorAttachmentCount = 1;
-		renderingInfo.vkRenderingInfo.pColorAttachments = renderingInfo.
+		renderingInfo.vkRenderingInfo.pColorAttachments = &renderingInfo.colorAttachment;
 
 
 		
