@@ -985,6 +985,7 @@ MGL::VulkanGL::~VulkanGL() {
 	DestroySamplers();
 	DestroyDescriptorSets();
 	DestroyMappedUbos();
+	DestroyDepthBuffer();
 	DestroyVulkanMemoryAllocator();
 	if_free(_pCommandPool);
 	DestroySyncObjects();
