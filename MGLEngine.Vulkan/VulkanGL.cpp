@@ -152,18 +152,18 @@ void MGL::VulkanGL::CreateDepthBufferOnce()
 void MGL::VulkanGL::CreateRenderingInfo()
 {
 	_vRenderingInfo.clear();
-	for (int i=0;i<_pSwapChain->NImages();i++)
+	_vRenderingInfo.resize(_pSwapChain->NImages());
+	for (int i = 0; i < _pSwapChain->NImages(); i++)
 	{
 		VkImageView imgView = _pSwapChain->GetImageViews()[i];
-		_vRenderingInfo.push_back(RenderingInfo{});
-		RenderingInfo& renderingInfo = _vRenderingInfo.back();
-
-		
+		RenderingInfo& renderingInfo = _vRenderingInfo[i];
 
 
 
-		             // Set to a struct if using stencil
-		//Color Attachment
+
+
+		// Set to a struct if using stencil
+//Color Attachment
 		VkRenderingAttachmentInfo& colorAttachment = renderingInfo.colorAttachment;
 
 		colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
@@ -542,7 +542,7 @@ VulkanPipelineData VulkanGL::CreatePipeline(ShaderContext& ctx, GlobalBindingsTa
 	pipelineRenderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
 	pipelineRenderingInfo.colorAttachmentCount = 1;
 	pipelineRenderingInfo.pColorAttachmentFormats = &formats;
-	//pipelineRenderingInfo.depthAttachmentFormat = VK_FORMAT_D32_SFLOAT; // Optional
+	pipelineRenderingInfo.depthAttachmentFormat = VK_FORMAT_D32_SFLOAT; // Optional
 
 
 	//Depth Create info
