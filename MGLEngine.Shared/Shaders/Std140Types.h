@@ -59,7 +59,7 @@ struct Std430LightArray : public std140
 	struct Std430Light {
 		glm::vec4 position;
 		glm::vec4 color;
-		float ambientLight;
+		float reserved0;
 		float reserved1;
 		float reserved2;
 		float reserved3;
@@ -71,6 +71,7 @@ struct Std430LightArray : public std140
 	Std430Light lights[];
 };
 
-struct Std140CamInfo : public std140{
+struct Std140SceneInfo : public std140{
 	glm::vec4 pos;
+	glm::vec4 ambientLight;
 };

@@ -1,8 +1,36 @@
 #version 450
 #extension GL_ARB_separate_shader_objects : enable
 
+layout(location = 0) in vec4 fragColor;
+layout(location = 1) in vec3 fragNormal;
+layout(location = 2) in vec3 fragPos;
+layout(location = 0) out vec4 outColor;
 
 const float PI = 3.14159265359;
+
+// 2. Storage Buffer (SSBO) - Variable-length array
+struct Light {
+    vec4 position;
+    vec4 color;
+    float reserved;
+    float reserved1;
+    float reserved2;
+    float reserved3;
+};
+
+layout(std430, set = 0, binding = 9) readonly buffer LightSSBO {
+     uint lightCount;
+     uint pad_0;
+     uint pad_1;
+     uint pad_2;
+     Light lights[];
+};
+
+layout(set=0,binding=8)   uniform  SceneInfo {
+    vec4 camPos;
+    vec4 ambientLight;
+};
+
 
 float distributionGGX(float cos_N_H, float roughness) {
     float r2  = roughness * roughness;
@@ -27,7 +55,7 @@ vec3 fresnelSchlick(float cosTheta, vec3 F0) {
     return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 }
 
-vec3 shadePointLight(
+vec3 pbrLight(
     vec3 pos, vec3 posNormal, vec3 camPos,
     vec3 albedo, float metallic, float roughness,
     vec3 lightPos, vec3 lightColor
@@ -55,4 +83,25 @@ vec3 shadePointLight(
     vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
 
     return (kD * albedo / PI + spec) * radiance * cos_N_L;
+}
+
+void main() {
+    
+    vec3 lightVector=vec3(0,0,0);
+    for (uint i=0;i<lightCount; ++i)
+    {
+        lightVector+=pbrLight(
+        fragPos,
+        fragNormal,
+        camPos.xyz,
+        fragColor.xyz,
+        0.3, //mettalic
+        0.5, //roughness
+        lights[i].position.xyz,
+        lights[i].color.xyz);
+    }
+    outColor =vec4(lightVector*fragColor.xyz,1.0);
+    //outColor=vec4(camPos.xyz,1);
+    
+
 }

@@ -11,7 +11,7 @@ layout(location = 0) out vec4 outColor;
 struct Light {
     vec4 position;
     vec4 color;
-    float ambientLight;
+    float reserved;
     float reserved1;
     float reserved2;
     float reserved3;
@@ -25,11 +25,12 @@ layout(std430, set = 0, binding = 9) readonly buffer LightSSBO {
      Light lights[];
 };
 
-layout(set=0,binding=8)   uniform  CamInfo {
+layout(set=0,binding=8)   uniform  SceneInfo {
     vec4 camPos;
+    vec4 ambientLight;
 };
 
-vec3 phongLight(vec3 posLight, float ambientLight, vec3 colorLight, vec3 fragNormal,vec3 fragPos,vec3 camPos)
+vec3 phongLight(vec3 posLight, vec3 ambientLight, vec3 colorLight, vec3 fragNormal,vec3 fragPos,vec3 camPos)
 {
 
     vec3 lightDir = normalize(posLight.xyz-fragPos);
@@ -42,7 +43,7 @@ vec3 phongLight(vec3 posLight, float ambientLight, vec3 colorLight, vec3 fragNor
 
    //return (diff)*colorLight.rgb;
 
-   return (ambientLight+0.4*diff + ref)*colorLight.rgb;
+   return ambientLight*colorLight.rgb + (0.4*diff + ref)*colorLight.rgb;
 }
 
 void main() {
@@ -52,7 +53,7 @@ void main() {
     {
         lightVector+=phongLight(
         lights[i].position.xyz,
-        lights[i].ambientLight,
+        ambientLight.xyz,
         lights[i].color.xyz,
         fragNormal,fragPos,camPos.xyz);
     }
@@ -61,3 +62,4 @@ void main() {
     
 
 }
+

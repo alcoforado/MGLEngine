@@ -32,8 +32,7 @@ namespace glm
 inline void to_json(nlohmann::json& j, const Std430LightArray::Std430Light& light) {
 	j = nlohmann::json{
 		{"position", light.position},
-		{"color", light.color},
-		{"ambientLight", light.ambientLight}
+		{"color", light.color}
 		// Note: reserved1, reserved2, and reserved3 are omitted as they are padding
 	};
 }

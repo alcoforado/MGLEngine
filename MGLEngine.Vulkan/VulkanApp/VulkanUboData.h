@@ -20,7 +20,8 @@ struct VulkanUbo {
 
 struct UboWriteOperation {
 	size_t vulkanBuffersStartIndex;
-	BufferWriter writter;
+	BytesWriter writter;
+	size_t byteOffset = 0;
 	size_t dirtyFrames; // number of dirty frames
 };
 
@@ -68,8 +69,8 @@ public:
 		
 		writes.push_back(UboWriteOperation{
 			.vulkanBuffersStartIndex = cmd.glId.index * NFramesInFlight,
-
 			.writter = cmd.data,
+			.byteOffset=cmd.byteOffset,
 			.dirtyFrames = NFramesInFlight
 		});
 	}
@@ -103,12 +104,12 @@ public:
 				std::vector<std::byte>& bytes = (*pVector)->Data();
 				buffer.pBuffer->CopyToGPU(bytes.data(), bytes.size());
 			}
-			else if (auto pCommand = std::get_if<SsboSetDynamicArrayCommand>(&(it->writter)))
+			else if (auto lambda = std::get_if<LambdaBytesWriter>(&(it->writter)))
 			{
 				eassert(buffer.pBuffer->IsMemoryCoherent(), "Lambda buffer writes require host-coherent memory");
-				eassert(pCommand->byteOffset < buffer.pBuffer->GetSizeInBytes(), "SSBO write offset out of range");
+				eassert(it->byteOffset < buffer.pBuffer->GetSizeInBytes(), "SSBO write offset out of range");
 				auto pData = static_cast<std::byte*>(buffer.pBuffer->Map());
-				pCommand->writer(pData + pCommand->byteOffset);
+				(*lambda)(pData + it->byteOffset);
 				buffer.pBuffer->Flush();
 
 			}

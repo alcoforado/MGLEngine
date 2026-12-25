@@ -11,7 +11,8 @@ MGLEngine::MGLEngine(WindowOptions& wOptions, AppConfiguration& appConfig)
 	_pWindow(s_new<MWindow>(wOptions)),
 	_gl(*VulkanEngineContainer::GetLibrary(_pWindow, appConfig)),
 	_resourceManager(_gl,appConfig.AssetsRootPath),
-	_commandQueue(_resourceManager)
+	_commandQueue(_resourceManager),
+	_scene(*this)
 {
 	std::cout << "Use Count " <<  _pWindow.use_count() << std::endl;
 	_pMGLContainer = s_new<MGLContainer>(&(*_pWindow), &_resourceManager);
@@ -26,12 +27,13 @@ MGLEngine::~MGLEngine()
 
 void MGLEngine::WiringEvents()
 {
-	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CamInfo.binding))
+	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::SceneInfo.binding))
 	{
 		OnCameraChange().Subscribe([this](const Camera& cam) {
-			GetCommandDispatcher().SetUbo(
-				UboBindingCollection::CamInfo.binding,
-				Std140CamInfo{ .pos = glm::vec4(cam.Pos(),1) }
+			GetCommandDispatcher().SetUbo<Std140SceneInfo>(
+				UboBindingCollection::SceneInfo.binding, [pos=cam.Pos()](Std140SceneInfo* p) {
+					p->pos = glm::vec4(pos,1.0);
+				}
 			);
 		});
 	}
@@ -102,7 +104,7 @@ void MGLEngine::LoadShaders()
 	
 	//Wiring Events
 	_resourceManager.LoadAllResources();
-	_scene.WiringEvents(_resourceManager, *this);
+	_scene.WiringEvents(_resourceManager);
 	WiringEvents();
 	
 

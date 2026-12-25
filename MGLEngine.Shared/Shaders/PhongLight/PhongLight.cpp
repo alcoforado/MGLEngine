@@ -16,7 +16,7 @@ public:
 		config.SetFragmentShader(phongLight_frag, sizeof(phongLight_frag));
 		glm::mat4 m(1);
 		config.DeclareUbo(UboBindingCollection::CameraTransform, Std140Mat4(m));
-		config.DeclareUbo(UboBindingCollection::CamInfo, Std140CamInfo{ .pos = glm::vec4(0,0,0,1) });
+		config.DeclareUbo(UboBindingCollection::SceneInfo, Std140SceneInfo{ .pos = glm::vec4(0,0,0,1),.ambientLight = glm::vec4(0,0,0,0)});
 		config.DeclareDynamicSSBO(UboBindingCollection::Lights);
 	}
 

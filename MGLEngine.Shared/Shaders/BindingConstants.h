@@ -29,9 +29,9 @@ public:
 
 	};
 
-	static inline  StaticUboConfig<Std140CamInfo> CamInfo = {
+	static inline  StaticUboConfig<Std140SceneInfo> SceneInfo = {
 		.binding = 8,
-		.name = "CamInfo",
+		.name = "SceneInfo",
 		.frequency = FrequencyUsage::PER_FRAME,
 		.stage = ShaderStage::FRAGMENT_STAGE
 	};
