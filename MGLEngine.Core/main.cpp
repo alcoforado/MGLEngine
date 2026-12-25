@@ -15,6 +15,7 @@
 #include <MGLEngine.Shared/Shaders/ColorPalette.h>
 #include <MGLEngine.Core/Examples/Example6.h>
 #include <MGLEngine.Core/Examples/Example7.h>
+#include <MGLEngine.Core/Examples/Example8.h>
 void Example4(MGLEngine& engine)
 {
 	auto rect = OrthoRect2D(glm::vec2(-1.0f, -0.5f), 0.5f, 0.5f);
@@ -88,7 +89,7 @@ int main()
 
 		auto pEngine = app.Init();
 
-		Example6(*pEngine);
+		Example8(*pEngine);
 
 
 	}

@@ -32,12 +32,17 @@ layout(set=0,binding=8)   uniform  SceneInfo {
     vec4 ambientLight;
 };
 
+vec3 ReinhardNorm(vec3 color)
+{
+    return color/(color+1.0);
+}
 
 float distributionGGX(float cos_N_H, float roughness) {
     float r2  = roughness * roughness;
     float r4 = r2*r2;
     float denom = cos_N_H*cos_N_H * (r4 - 1.0) + 1.0;
-    return r4 / (PI * denom * denom);
+    // Prevent 0/0 at the GGX peak when roughness is zero.
+    return r4 / max(PI * denom * denom, 1e-12);
 }
 
 float geometrySchlickGGX(float NdotV, float k) {
@@ -97,12 +102,12 @@ void main() {
         camPos.xyz,
         fragColor.xyz,
         fragMetallicRoughness.x, // metallic
-        max(fragMetallicRoughness.y, 0.04), // avoid a singular GGX lobe at zero roughness
+        fragMetallicRoughness.y, // roughness
         lights[i].position.xyz,
         lights[i].color.xyz);
     }
-    outColor =vec4(lightVector*fragColor.xyz,1.0);
-    //outColor=vec4(camPos.xyz,1);
+    outColor=vec4(ReinhardNorm(lightVector),1.0);
+    
     
 
 }
