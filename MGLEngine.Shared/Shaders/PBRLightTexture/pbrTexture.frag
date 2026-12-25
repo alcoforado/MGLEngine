@@ -7,6 +7,14 @@
 
 
 
+
+#extension GL_EXT_nonuniform_qualifier : require
+
+layout(set = 0, binding = 10) uniform texture2D uTextures[];
+layout(set = 0, binding = 11) uniform sampler   uSamplers[];
+
+
+
 layout(location = 0) in vec4 fragColor;
 layout(location = 1) in vec3 fragNormal;
 layout(location = 2) in vec3 fragPos;

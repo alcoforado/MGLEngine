@@ -1,3 +1,4 @@
+//? #version 450
 #ifndef MGL_SCENE_LIGHTING_GLSL
 #define MGL_SCENE_LIGHTING_GLSL
 
@@ -22,5 +23,8 @@ layout(set=0,binding=8) uniform SceneInfo {
     vec4 camPos;
     vec4 ambientLight;
 };
+
+
+
 
 #endif
