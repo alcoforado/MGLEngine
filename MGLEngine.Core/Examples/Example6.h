@@ -30,7 +30,7 @@ void Example6(MGLEngine& engine)
 	engine.Scene().AddLight(PointLight{
 		.pos = glm::vec3(0,0,0),
 		.color = glm::vec3(1,1,1),
-		.ambientStrength=0,
+		.ambientStrength=0.25,
 		.positioning = LightPositioning::RELATIVE_TO_CAMERA
 
 	});

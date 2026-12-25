@@ -105,7 +105,7 @@ struct DepthBuffer {
 
 			//Depth Buffer
 			std::vector<DepthBuffer> _depthBuffers;
-			
+			bool _needDepthBuffer = false;
 
 			//Rendering Info
 			std::vector<RenderingInfo> _vRenderingInfo;

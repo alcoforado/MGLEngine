@@ -40,8 +40,9 @@ vec3 phongLight(vec3 posLight, float ambientLight, vec3 colorLight, vec3 fragNor
     vec3 reflection = (2*dot(lightDir,fragNormal))*fragNormal - lightDir;
     float ref = pow(max(dot(reflection,viewDir),0.0),128);
 
+   //return (diff)*colorLight.rgb;
 
-    return (ambientLight+0.0*diff+ref)*colorLight.rgb;
+   return (ambientLight+0.4*diff + ref)*colorLight.rgb;
 }
 
 void main() {

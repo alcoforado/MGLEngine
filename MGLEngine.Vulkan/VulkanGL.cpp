@@ -100,6 +100,7 @@ void MGL::VulkanGL::CreateSwapChain() {
 
 void MGL::VulkanGL::CreateDepthBufferOnce()
 {
+	_needDepthBuffer = true;
 	auto nImages=_pSwapChain->NImages();
 	if (!_depthBuffers.empty())
 		return;
@@ -199,7 +200,7 @@ void MGL::VulkanGL::CreateRenderingInfo()
 		renderingInfo.vkRenderingInfo.renderArea = { { 0, 0 },{ _pSwapChain->GetExtent2D().width, _pSwapChain->GetExtent2D().height } };
 		renderingInfo.vkRenderingInfo.layerCount = 1;
 		renderingInfo.vkRenderingInfo.viewMask = 0;
-		renderingInfo.vkRenderingInfo.pDepthAttachment = &renderingInfo.depthAttachment;
+		renderingInfo.vkRenderingInfo.pDepthAttachment = this->_needDepthBuffer ?  &renderingInfo.depthAttachment : nullptr;
 		renderingInfo.vkRenderingInfo.pStencilAttachment = NULL;
 		renderingInfo.vkRenderingInfo.colorAttachmentCount = 1;
 		renderingInfo.vkRenderingInfo.pColorAttachments = &renderingInfo.colorAttachment;
@@ -227,9 +228,13 @@ void MGL::VulkanGL::ResizeSwapChain()
 	if_free(_pSwapChain);
 	this->DestroyFramebuffer();
 	this->DestroySyncObjects();
-	this->DestroyDepthBuffer();
+	if (this->_needDepthBuffer)
+		this->DestroyDepthBuffer();
+	
 	this->CreateSwapChain();
-	this->CreateDepthBufferOnce();
+	
+	if (this->_needDepthBuffer)
+		this->CreateDepthBufferOnce();
 	this->CreateRenderingInfo();
 	this->CreateSyncObjects();
 }
@@ -542,14 +547,15 @@ VulkanPipelineData VulkanGL::CreatePipeline(ShaderContext& ctx, GlobalBindingsTa
 	pipelineRenderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
 	pipelineRenderingInfo.colorAttachmentCount = 1;
 	pipelineRenderingInfo.pColorAttachmentFormats = &formats;
-	pipelineRenderingInfo.depthAttachmentFormat = VK_FORMAT_D32_SFLOAT; // Optional
+	if (this->_needDepthBuffer)
+		pipelineRenderingInfo.depthAttachmentFormat = VK_FORMAT_D32_SFLOAT; // Optional
 
 
 	//Depth Create info
 	VkPipelineDepthStencilStateCreateInfo depthInfo = {};
 	depthInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
 	depthInfo.pNext = nullptr;
-	depthInfo.depthTestEnable = VK_TRUE;
+	depthInfo.depthTestEnable = config.enableDepth ? VK_TRUE : VK_FALSE;
 	depthInfo.depthWriteEnable = VK_TRUE;
 	depthInfo.depthCompareOp = VK_COMPARE_OP_LESS;
 	depthInfo.depthBoundsTestEnable = VK_FALSE;
