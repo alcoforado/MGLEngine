@@ -38,7 +38,12 @@ VulkanLogicalDevice::VulkanLogicalDevice(const VulkanPhysicalDevice &physicalDev
 	queue_info.flags = 0;
 	queues.push_back(queue_info);
 	
-	
+	if (physicalDevice.GetFeatures().V12.descriptorBindingPartiallyBound)
+	{
+		_enabledFeatures.V12.descriptorBindingPartiallyBound = VK_TRUE;
+		_enabledFeatures.V12.runtimeDescriptorArray = VK_TRUE;
+
+	}
 	if (physicalDevice.GetFeatures().V1.features.samplerAnisotropy)
 	{
 		_enabledFeatures.V1.features.samplerAnisotropy = VK_TRUE;
