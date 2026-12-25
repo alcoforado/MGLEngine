@@ -1,34 +1,14 @@
 #version 450
 #extension GL_ARB_separate_shader_objects : enable
+#extension GL_GOOGLE_include_directive : require
+
+#include "../Shared/sceneLighting.glsl"
 
 layout(location = 0) in vec4 fragColor;
 layout(location = 1) in vec3 fragNormal;
 layout(location = 2) in vec3 fragPos;
 layout(location = 0) out vec4 outColor;
 
-
-// 2. Storage Buffer (SSBO) - Variable-length array
-struct Light {
-    vec4 position;
-    vec4 color;
-    float reserved;
-    float reserved1;
-    float reserved2;
-    float reserved3;
-};
-
-layout(std430, set = 0, binding = 9) readonly buffer LightSSBO {
-     uint lightCount;
-     uint pad_0;
-     uint pad_1;
-     uint pad_2;
-     Light lights[];
-};
-
-layout(set=0,binding=8)   uniform  SceneInfo {
-    vec4 camPos;
-    vec4 ambientLight;
-};
 
 vec3 phongLight(vec3 posLight, vec3 ambientLight, vec3 colorLight, vec3 fragNormal,vec3 fragPos,vec3 camPos)
 {

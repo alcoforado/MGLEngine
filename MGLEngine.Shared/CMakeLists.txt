@@ -25,12 +25,17 @@ foreach (sh IN LISTS SHADERS )
     endif()
     cmake_path(GET HEADER_FILE FILENAME VAR_NAME)  #VAR_NAME=filename with extension
     string(REPLACE ".h" "" VAR_NAME ${VAR_NAME}) #Remove .h extension
+    file(RELATIVE_PATH SHADER_RELATIVE_PATH "${PROJECT_SOURCE_DIR}" "${sh}")
+    set(SHADER_DEPFILE "${CMAKE_CURRENT_BINARY_DIR}/${SHADER_RELATIVE_PATH}.d")
+    cmake_path(GET SHADER_DEPFILE PARENT_PATH SHADER_DEPFILE_DIR)
+    file(MAKE_DIRECTORY "${SHADER_DEPFILE_DIR}")
     message("\t\tProcessing Shader File: ${sh} to Header: ${HEADER_FILE} Into Variable ${VAR_NAME}")
 	add_custom_command(
 	OUTPUT "${HEADER_FILE}" 
-	COMMAND ${SHADER_COMPILER_EXEC} ARGS -V  --vn ${VAR_NAME} -l -I${PROJECT_SOURCE_DIR}/Shaders/Shared -o ${HEADER_FILE}  ${sh}
+	COMMAND ${SHADER_COMPILER_EXEC} ARGS -V  --vn ${VAR_NAME} -l -I${PROJECT_SOURCE_DIR}/Shaders/Shared --depfile ${SHADER_DEPFILE} -o ${HEADER_FILE}  ${sh}
 	WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
 	DEPENDS "${sh}" 
+    DEPFILE "${SHADER_DEPFILE}"
     VERBATIM
 	)
 	list(APPEND SHADERS_HEADERS "${HEADER_FILE}")
