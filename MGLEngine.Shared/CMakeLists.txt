@@ -55,6 +55,8 @@ add_library(${PROJECT_NAME} STATIC
     "Interfaces/IWindowOptions.h"
     
     "Shaders/Color2D/ShaderColor2D.cpp"
+    "Shaders/PBRLight/PBRLight.h"
+    "Shaders/PBRLight/PBRLight.cpp"
     "Shaders/Std140Types.h"
     "Shaders/ColorPalette.h"
     "Shaders/Texture2D/Texture2D.h"

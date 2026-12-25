@@ -4,6 +4,7 @@
 layout(location = 0) in vec4 fragColor;
 layout(location = 1) in vec3 fragNormal;
 layout(location = 2) in vec3 fragPos;
+layout(location = 3) in vec2 fragMetallicRoughness;
 layout(location = 0) out vec4 outColor;
 
 const float PI = 3.14159265359;
@@ -95,8 +96,8 @@ void main() {
         fragNormal,
         camPos.xyz,
         fragColor.xyz,
-        0.3, //mettalic
-        0.5, //roughness
+        fragMetallicRoughness.x, // metallic
+        max(fragMetallicRoughness.y, 0.04), // avoid a singular GGX lobe at zero roughness
         lights[i].position.xyz,
         lights[i].color.xyz);
     }
