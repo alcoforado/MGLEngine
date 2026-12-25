@@ -60,7 +60,7 @@ add_library(${PROJECT_NAME} STATIC
     "Interfaces/IWindowOptions.h"
     
     "Shaders/Color2D/ShaderColor2D.cpp"
-    "Shaders/PBRLight/PBRLight.h"
+    "Shaders/PBRLightTexture/PBRLightTexture.h"
     "Shaders/PBRLight/PBRLight.cpp"
     "Shaders/Std140Types.h"
     "Shaders/ColorPalette.h"
@@ -137,7 +137,7 @@ add_library(${PROJECT_NAME} STATIC
    "Utils/string.h" 
    "Utils/string.cpp" 
    "Interfaces/IGraphicLibrary.h" 
-   "Shaders/ShaderConfiguration.h" "Shaders/ShaderContext.cpp" "AppBuilder.h" "AppBuilder.cpp" "Resources/ResourceLoader.h" "Resources/FreeTypeLoader.h" "Resources/FreeTypeLoader.cpp" "Resources/ResourceManager.h" "Resources/ResourceManager.cpp"   "Interfaces/ITexImage.h" "Interfaces/GLID.h" "Interfaces/RenderSerializationContext.cpp" "Interfaces/IEngineContext.h" "Container/MGLContainer.h" "Utils/numeric_vector_functions.h" "Interfaces/IMesh3D.h"  "Shaders/Color3D/VertexColor3D.h" "Shaders/Color3D/VertexColor3D.cpp" "Scene/Camera.h" "Scene/Camera.cpp" "Events/KeyboardSource.h" "Utils/Pool.h" "Scene/CameraInputMapping.h" "Scene/CameraInputMapping.cpp" "Utils/math.h" "Events/KeyboardSource.cpp" "Shaders/PhongLight/PhongLight.h" "Shaders/PhongLight/PhongLight.cpp" "Scene/Light.h" "Mesh/NormalsAdapter.h" "Utils/MeshUtils.h" "Utils/MeshUtils.cpp" "Mesh/OrthoBox3DN.h" "Utils/MeshUtilsModels.h" "Shaders/Std430Types.h" "Utils/StructOffsetMap.h" "Scene/Scene.cpp" "Events/IMGLEvents.h" "CommandQueue/CommandQueue.h" "Utils/LambdaWrapper.h")
+   "Shaders/ShaderConfiguration.h" "Shaders/ShaderContext.cpp" "AppBuilder.h" "AppBuilder.cpp" "Resources/ResourceLoader.h" "Resources/FreeTypeLoader.h" "Resources/FreeTypeLoader.cpp" "Resources/ResourceManager.h" "Resources/ResourceManager.cpp"   "Interfaces/ITexImage.h" "Interfaces/GLID.h" "Interfaces/RenderSerializationContext.cpp" "Interfaces/IEngineContext.h" "Container/MGLContainer.h" "Utils/numeric_vector_functions.h" "Interfaces/IMesh3D.h"  "Shaders/Color3D/VertexColor3D.h" "Shaders/Color3D/VertexColor3D.cpp" "Scene/Camera.h" "Scene/Camera.cpp" "Events/KeyboardSource.h" "Utils/Pool.h" "Scene/CameraInputMapping.h" "Scene/CameraInputMapping.cpp" "Utils/math.h" "Events/KeyboardSource.cpp" "Shaders/PhongLight/PhongLight.h" "Shaders/PhongLight/PhongLight.cpp" "Scene/Light.h" "Mesh/NormalsAdapter.h" "Utils/MeshUtils.h" "Utils/MeshUtils.cpp" "Mesh/OrthoBox3DN.h" "Utils/MeshUtilsModels.h" "Shaders/Std430Types.h" "Utils/StructOffsetMap.h" "Scene/Scene.cpp" "Events/IMGLEvents.h" "CommandQueue/CommandQueue.h" "Utils/LambdaWrapper.h" "Shaders/PBRLightTexture/PBRLightTexture.cpp" "Shaders/PBRLightTexture/PBRLightTexture.h")
 find_package(Stb REQUIRED)
 find_package(Freetype REQUIRED)
 find_package(Boost REQUIRED)
