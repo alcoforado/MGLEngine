@@ -43,7 +43,7 @@ vec3 phongLight(vec3 posLight, vec3 ambientLight, vec3 colorLight, vec3 fragNorm
 
    //return (diff)*colorLight.rgb;
 
-   return ambientLight*colorLight.rgb + (0.4*diff + ref)*colorLight.rgb;
+   return ambientLight*colorLight.rgb + (diff*diff + ref)*colorLight.rgb;
 }
 
 void main() {

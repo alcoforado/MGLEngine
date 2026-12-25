@@ -34,6 +34,7 @@ void Example6(MGLEngine& engine)
 		.positioning = LightPositioning::RELATIVE_TO_CAMERA
 
 	});
+	engine.Scene().SetAmbientLight(glm::vec3(0.01, 0.01, 0.01));
 
 	engine.Run();
 }
