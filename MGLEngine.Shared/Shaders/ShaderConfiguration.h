@@ -276,7 +276,7 @@ public: // s for IShaderConfiguration
 		return *this;
 	}
 
-	ShaderConfiguration& DeclareTextureArray(SamplerArrayConfig& samplersConfig)
+	ShaderConfiguration& DeclareSamplerArray(SamplerArrayConfig& samplersConfig)
 	{
 		samplerArrays.push_back(samplersConfig);
 		return *this;
