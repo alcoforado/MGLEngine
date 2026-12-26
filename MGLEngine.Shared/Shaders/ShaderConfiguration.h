@@ -42,6 +42,9 @@ struct TextureSamplerConfig {
 	unsigned int binding;
 	SamplerAssignmentStrategy strategy;
 };
+
+
+
 struct PushConstantConfig {
 	std::string name;
 	size_t typeIndex;
@@ -105,6 +108,19 @@ struct UboConfig {
 
 };
 
+struct TextureArrayConfig {
+	unsigned binding;
+	std::string name;
+	ShaderStage stage;
+};
+
+struct SamplerArrayConfig
+{
+	unsigned binding;
+	std::string name;
+	ShaderStage stage;
+};
+
 struct WindowDimensions {
 	uint32_t height;
 	uint32_t width;
@@ -119,6 +135,9 @@ public: //data
 	ShaderByteCode fragmentShader;
 	std::vector<VertexAttributeDeclaration> vertexAttributes;
 	std::vector<TextureSamplerConfig> samplers;
+	std::vector<TextureArrayConfig> textureArrays;
+	std::vector<SamplerArrayConfig> samplerArrays;
+
 	std::vector<UboConfig> ubos;
 
 	PushConstantConfig pushConstant;
@@ -251,6 +270,17 @@ public: // s for IShaderConfiguration
 
 	}
 
+	ShaderConfiguration& DeclareTextureArray(TextureArrayConfig &texConfig)
+	{
+		textureArrays.push_back(texConfig);
+		return *this;
+	}
+
+	ShaderConfiguration& DeclareTextureArray(SamplerArrayConfig& samplersConfig)
+	{
+		samplerArrays.push_back(samplersConfig);
+		return *this;
+	}
 
 	WindowDimensions GetWindowSize();
 

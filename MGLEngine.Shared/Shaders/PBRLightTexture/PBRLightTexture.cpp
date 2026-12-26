@@ -18,6 +18,9 @@ public:
 		config.DeclareUbo(BindingCollection::CameraTransform, Std140Mat4(m));
 		config.DeclareUbo(BindingCollection::SceneInfo, Std140SceneInfo{ .pos = glm::vec4(0,0,0,1), .ambientLight = glm::vec4(0,0,0,0) });
 		config.DeclareDynamicSSBO(BindingCollection::Lights);
+		config.DeclareArrayOfTextures(BindingCollection::Textures);
+		config.DeclareArrayOfSamplers(BindingCollection::Samplers)
+
 	}
 };
 

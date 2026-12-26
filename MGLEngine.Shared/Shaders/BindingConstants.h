@@ -43,7 +43,18 @@ public:
 		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE
 	};
 
-	
+	static inline  TextureArrayConfig Textures = {
+		.binding = 10,
+		.name = "Textures",
+		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE
+	};
+
+	static inline SamplerArrayConfig SamplerAssignmentStrategy = {
+		.binding = 11,
+		.name = "Samplers",
+		.frequency = FrequencyUsage::PER_FRAME,
+		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE
+	}
 
 
 };
