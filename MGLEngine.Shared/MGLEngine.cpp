@@ -27,22 +27,22 @@ MGLEngine::~MGLEngine()
 
 void MGLEngine::WiringEvents()
 {
-	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::SceneInfo.binding))
+	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(BindingCollection::SceneInfo.binding))
 	{
 		OnCameraChange().Subscribe([this](const Camera& cam) {
 			GetCommandDispatcher().SetUbo<Std140SceneInfo>(
-				UboBindingCollection::SceneInfo.binding, [pos=cam.Pos()](Std140SceneInfo* p) {
+				BindingCollection::SceneInfo.binding, [pos=cam.Pos()](Std140SceneInfo* p) {
 					p->pos = glm::vec4(pos,1.0);
 				}
 			);
 		});
 	}
 	
-	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CameraTransform.binding))
+	if (_resourceManager.GetGlobalBindingsTable()->HasUboBinding(BindingCollection::CameraTransform.binding))
 	{
 		OnCameraChange().Subscribe([this](const Camera& cam) {
 			GetCommandDispatcher().SetUbo(
-				UboBindingCollection::CameraTransform.binding,
+				BindingCollection::CameraTransform.binding,
 				Std140Mat4(cam.GetProjection())
 			);
 		});

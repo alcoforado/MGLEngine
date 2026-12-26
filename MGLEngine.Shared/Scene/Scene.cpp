@@ -8,7 +8,7 @@ void Scene::Initialize(ResourceManager &resMngr)
 {
 	auto& tbl = *resMngr.GetGlobalBindingsTable();
 	isInitialized = true;
-	if (tbl.HasUboBinding(UboBindingCollection::Lights.binding))
+	if (tbl.HasUboBinding(BindingCollection::Lights.binding))
 	{
 
 		Std430LightArray ubo;
@@ -27,7 +27,7 @@ void Scene::Initialize(ResourceManager &resMngr)
 				});
 			i++;
 		}
-		tbl.SetDynamicArrayInitialValue(UboBindingCollection::Lights.binding, ubo, v);
+		tbl.SetDynamicArrayInitialValue(BindingCollection::Lights.binding, ubo, v);
 	}
 		
 	
@@ -40,7 +40,7 @@ void Scene::SetAmbientLight(glm::vec3 ambientLight)
 	_ambientLight = ambientLight;
 	if (isInitialized)
 	{
-		_events.GetCommandDispatcher().SetUbo<Std140SceneInfo>(UboBindingCollection::SceneInfo.binding, [this](Std140SceneInfo* p) {
+		_events.GetCommandDispatcher().SetUbo<Std140SceneInfo>(BindingCollection::SceneInfo.binding, [this](Std140SceneInfo* p) {
 			p->ambientLight = glm::vec4(this->_ambientLight,1.0);
 		});
 	}
@@ -52,10 +52,10 @@ void Scene::WiringEvents(ResourceManager& resMngr)
 	//Event Subscribing
 	eassert(isInitialized, "Scene not initialzied yet");
 	auto& tbl = *resMngr.GetGlobalBindingsTable();
-	if (tbl.HasUboBinding(UboBindingCollection::Lights.binding))
+	if (tbl.HasUboBinding(BindingCollection::Lights.binding))
 	{
 
-		if (resMngr.GetGlobalBindingsTable()->HasUboBinding(UboBindingCollection::CameraTransform.binding))
+		if (resMngr.GetGlobalBindingsTable()->HasUboBinding(BindingCollection::CameraTransform.binding))
 		{
 			_events.OnCameraChange().Subscribe([this](const Camera& cam) {
 
@@ -63,7 +63,7 @@ void Scene::WiringEvents(ResourceManager& resMngr)
 				{
 					glm::vec4 pos = glm::vec4(_lights[i].pos + glm::vec3(cam.Pos()), 1.0);
 
-					this->_events.GetCommandDispatcher().SetSSboDynamicArray<Std430LightArray::Std430Light>(UboBindingCollection::Lights.binding, i, [pos](Std430LightArray::Std430Light* pLight)
+					this->_events.GetCommandDispatcher().SetSSboDynamicArray<Std430LightArray::Std430Light>(BindingCollection::Lights.binding, i, [pos](Std430LightArray::Std430Light* pLight)
 					{
 						pLight->position = pos;
 					});
@@ -72,7 +72,7 @@ void Scene::WiringEvents(ResourceManager& resMngr)
 			});
 		}
 	}
-	if (tbl.HasUboBinding(UboBindingCollection::SceneInfo.binding))
+	if (tbl.HasUboBinding(BindingCollection::SceneInfo.binding))
 	{
 		SetAmbientLight(_ambientLight);
 	}
