@@ -18,8 +18,9 @@
 struct Resource {
 	GLID glid;
 	size_t MetadataId;
-
 };
+
+
 
 class SetBufferCommand;
 
@@ -45,6 +46,7 @@ public:
 
 
 	s_ptr<GlobalBindingsTable> GetGlobalBindingsTable(){ return _pGlobalBindingsTable; }
+
 	const FontAtlasMetadata& GetFontMetadata(std::string sampleName) const;
 
 	template<typename T>

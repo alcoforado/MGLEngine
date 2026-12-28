@@ -32,22 +32,30 @@ private:
 	std::vector<Sampler2DBinding> _vSampler2DBindings;
 	std::vector<PushConstantBinding> _vPushConstants;
 	std::vector<UboBinding> _vUbos;
+	std::vector<TextureArrayBinding> _vTextureArrays;
+	std::vector<SamplerArrayBinding> _vSamplerArrays;
 	const ResourceBindingBase& GetResourceBinding(GlobalIndex index);
 	
 public:
 	const ResourceBindingBase& GetResourceBinding(GlobalIndex index) const;
-	const Sampler2DBinding& GetSampler(std::string name);
 	void AddSampler2D(unsigned binding, std::string name,std::string shaderReference);
 	void AddPushConstant(PushConstantConfig& cnst,std::string shaderName);
 	void AddUbo(const UboConfig& ubo, std::string shaderName);
+	void AddTextureArray(const TextureArrayConfig& texArray    , std::string shaderName);
+	void AddSamplerArray(const SamplerArrayConfig& samplerArray, std::string shaderName);
+
 	void AssignImageResource(std::string bindName, const ResourceDeclaration& config,ShaderRef& sourceReference);
 	GlobalIndex GetResourceByName(std::string name)   { return _name_index[name]; }
 	size_t NBindings() const { return _name_index.size(); }
 	std::vector<Sampler2DBinding>& GetSampler2DBindings()  {
 		return _vSampler2DBindings;
 	}
+	const Sampler2DBinding& GetSampler(std::string name);
+	SamplerArrayBinding& GetSamplerArray(unsigned bindingIndex);
+	std::vector<TextureArrayBinding> GetTextureArrays() {return _vTextureArrays; }
 	std::vector<UboBinding>& GetUboBindings() { return _vUbos; }
 	const UboBinding& GetUboBinding(unsigned int binding) const;
+	TextureArrayBinding& GetTextureArray(unsigned int binding);
 	bool ValidatePushConstant(std::string shaderId, std::string varName, size_t typeIndex, size_t sizeofT);
 	bool HasUboBinding(unsigned binding);
 

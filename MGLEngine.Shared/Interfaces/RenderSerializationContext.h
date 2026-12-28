@@ -40,6 +40,8 @@ public:
 
 	const FontAtlasMetadata& GetFontMetadata(std::string samplerName);
 
-	
+
+
+	 
 
 };

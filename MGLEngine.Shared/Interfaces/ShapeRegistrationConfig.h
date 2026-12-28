@@ -4,6 +4,8 @@
 #include <list>
 #include <variant>
 #include <MGLEngine.Shared/Utils/eassert.h>
+
+
 enum ResourceType
 {
 	INVALID_TYPE=0,
@@ -52,14 +54,18 @@ public:
 };
 
 
-
+class ResourceManager;
+class ShaderContext;
+class SamplerSettings;
 class   ShapeRegistrationConfig
 {
 
 	std::list<ResourceDeclaration> _res;
-
+	ResourceManager& _resManager;
+	ShaderContext& _shaderContext;
 public:
-	ShapeRegistrationConfig()
+	ShapeRegistrationConfig(ResourceManager &resManager,ShaderContext &shaderContext)
+		:_resManager(resManager),_shaderContext(shaderContext)
 	{
 	}
 
@@ -72,10 +78,13 @@ public:
 		r.type = ResourceType::IMAGE;
 		r.samplerName = samplerName;
 		_res.push_back(r);
-
-
 	}
 
+	size_t GetCreateTextureInArray(std::string imagePath);
+	
+
+	size_t GetCreateSamplerInArray(SamplerSettings sampler);
+	
 	void BindFont(std::string path, std::string samplerName, uint32_t pixelSize)
 	{
 		ResourceDeclaration im;

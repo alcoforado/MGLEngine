@@ -88,12 +88,17 @@ bool MGLEngine::IsShaderRegistered(const std::type_index shaderType)
 	return _shadersIndex.find(shaderType) != _shadersIndex.end();
 }
 
+ShaderContext& MGLEngine::GetShaderContext(const std::type_index shaderType)
+{
+	return _shaders[_shadersIndex[shaderType]];
+}
+
 void MGLEngine::LoadShaders()
 {
 	
 	for (auto& shader : _shaders)
 	{
-		_resourceManager.RegisterShaderBindings(shader);
+		
 		_resourceManager.RegisterShapeResources(shader);
 	}
 

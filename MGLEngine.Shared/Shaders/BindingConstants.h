@@ -49,12 +49,11 @@ public:
 		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE
 	};
 
-	static inline SamplerArrayConfig SamplerAssignmentStrategy = {
+	static inline SamplerArrayConfig Samplers = {
 		.binding = 11,
 		.name = "Samplers",
-		.frequency = FrequencyUsage::PER_FRAME,
-		.stage = ShaderStage::VERTEX_FRAGMENT_STAGE
-	}
+		.stage = ShaderStage::FRAGMENT_STAGE
+	};
 
 
 };

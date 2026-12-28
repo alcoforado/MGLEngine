@@ -78,7 +78,6 @@ void GlobalBindingsTable::AddUbo(const UboConfig& ubo, std::string shaderId)
 	elem.sizeOfDataType = ubo.sizeofType;
 	elem.binding = ubo.binding;
 	elem.name = ubo.name;
-	elem.references.push_back(shaderId);
 	elem.shaderId = shaderId;
 	elem.stage = ubo.stage;
 	elem.dynamicArraySize = ubo.dynamicArraySize;
@@ -86,6 +85,7 @@ void GlobalBindingsTable::AddUbo(const UboConfig& ubo, std::string shaderId)
 	elem.dynamicArrayElemSize = ubo.dynamicArrayElemSize;
 	elem.initValue = ubo.initValue;
 	elem.shared = false;
+	elem.references.push_back(shaderId);
 	bool exists = CheckCollisionAndThrowErrorIfIncompatible(elem);
 	if (!exists)
 	{
@@ -100,6 +100,44 @@ void GlobalBindingsTable::AddUbo(const UboConfig& ubo, std::string shaderId)
 
 }
 
+void GlobalBindingsTable::AddTextureArray(const TextureArrayConfig& texArray, std::string shaderName)
+{
+	auto elem = TextureArrayBinding(texArray);
+	elem.references.push_back(shaderName);
+	bool exists = CheckCollisionAndThrowErrorIfIncompatible(elem);
+	if (!exists)
+	{
+		_vTextureArrays.push_back(elem);
+		size_t constantIndex = _vTextureArrays.size() - 1;
+		GlobalIndex gi = {
+			.index = constantIndex,
+			.type = BindedTypeEnum::TEXTURE_ARRAY
+		};
+		_binding_index[elem.binding] = _name_index[elem.name] = gi;
+	}
+}
+
+void GlobalBindingsTable::AddSamplerArray(const SamplerArrayConfig& samplerArray, std::string shaderName)
+{
+	auto elem = SamplerArrayBinding(samplerArray);
+	bool exists = CheckCollisionAndThrowErrorIfIncompatible(elem);
+	if (!exists)
+	{
+		_vSamplerArrays.push_back(elem);
+		size_t constantIndex = _vSamplerArrays.size() - 1;
+		GlobalIndex gi = {
+			.index = constantIndex,
+			.type = BindedTypeEnum::SAMPLER_ARRAY
+		};
+		_binding_index[elem.binding] = _name_index[elem.name] = gi;
+	}
+}
+
+
+
+
+
+
 
 
 
@@ -110,6 +148,24 @@ const UboBinding& GlobalBindingsTable::GetUboBinding(unsigned int binding) const
 	eassert(it->second.type == BindedTypeEnum::UBO, std::format("Binding {} is not a UBO", binding));
 	return _vUbos[it->second.index];
 }
+
+TextureArrayBinding& GlobalBindingsTable::GetTextureArray(unsigned int binding)
+{
+	auto it = _binding_index.find(binding);
+	eassert(it != _binding_index.end(), std::format("Binding {} not found", binding));
+	eassert(it->second.type == BindedTypeEnum::TEXTURE_ARRAY, std::format("Binding {} is not a Texture Array", binding));
+	return _vTextureArrays[it->second.index];
+}
+
+SamplerArrayBinding& GlobalBindingsTable::GetSamplerArray(unsigned bindingIndex)
+{
+	auto it = _binding_index.find(bindingIndex);
+	eassert(it != _binding_index.end(), std::format("Binding {} not found", bindingIndex));
+	eassert(it->second.type == BindedTypeEnum::SAMPLER_ARRAY, std::format("Binding {} is not a Texture Array", bindingIndex));
+	return _vSamplerArrays[it->second.index];
+
+}
+
 
 bool GlobalBindingsTable::ValidatePushConstant(std::string shaderId, std::string varName, size_t typeIndex, size_t sizeofT)
 {

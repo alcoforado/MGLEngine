@@ -16,9 +16,10 @@ struct ShapeElement {
 	size_t startVertex;
 	size_t startIndice;
 	bool needRedraw;
-	ShapeElement(IDrawingObject* pObject, ShapeRegistrationConfig config) {
+	ShapeElement(IDrawingObject* pObject, ShapeRegistrationConfig config) 
+		:config(config)
+	{
 		this->pObject = pObject;
-		this->config = config;
 		allocatedVertices = 0;
 		allocatedIndices = 0;
 		startVertex = 0;

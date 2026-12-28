@@ -3,7 +3,7 @@
 #include <MGLEngine.Shared/Interfaces/GLID.h>
 
 enum BindedTypeEnum {
-	SAMPLER_2D, PUSH_CONSTANT, UBO
+	SAMPLER_2D, PUSH_CONSTANT, UBO, TEXTURE_ARRAY, SAMPLER_ARRAY
 };
 
 
@@ -40,6 +40,9 @@ public:
 
 	}
 };
+
+
+
 
 
 class  ResourceBindingBase {
@@ -95,7 +98,6 @@ public:
 		}
 		return false;
 	}
-
 };
 
 
@@ -150,6 +152,81 @@ public:
 			return typeIndex == p1->typeIndex && sizeOfDataType == p1->sizeOfDataType && p1->shaderId == shaderId;
 		}
 		return false;
+	}
+
+};
+
+
+
+struct ImageRef {
+public:
+	GLID glId;
+	std::string filePath;
+	std::vector<std::string> shaderReferences;
+	ImageRef() {
+
+	}
+};
+class TextureArrayBinding : public ResourceBindingBase{
+	ShaderStage stage;
+	std::vector<ImageRef> _images;
+	std::map<std::string, size_t> file_id_map;
+	public:
+		TextureArrayBinding(const TextureArrayConfig& config)
+		{
+			stage = config.stage;
+			binding = config.binding;
+			name = config.name;
+			type = BindedTypeEnum::TEXTURE_ARRAY;
+		}
+
+		size_t AddImage(std::string filePath,std::string shaderId)
+		{
+			if (file_id_map.contains(filePath))
+			{
+				return file_id_map[filePath];
+			}
+			ImageRef imgRef;
+			imgRef.shaderReferences.push_back(shaderId);
+			imgRef.filePath = filePath;
+			_images.push_back(imgRef);
+			return _images.size() - 1;
+		}
+
+		
+
+		virtual ~TextureArrayBinding() {}
+};
+
+struct SamplerSettings {
+	bool Repeat;
+	bool operator == (const SamplerSettings& other) const 
+	{
+		return Repeat == other.Repeat;
+	};
+};
+class SamplerArrayBinding : public ResourceBindingBase {
+public:
+	ShaderStage stage;
+	std::vector<SamplerSettings> samplerSettings;
+	
+	SamplerArrayBinding(const SamplerArrayConfig& config)
+	{
+		stage = config.stage;
+		binding = config.binding;
+		name = config.name;
+		type = BindedTypeEnum::TEXTURE_ARRAY;
+	}
+
+	size_t GetCreateSampler(SamplerSettings settings)
+	{
+		for (size_t i = 0; i < samplerSettings.size(); i++)
+		{
+			if (settings == samplerSettings[i])
+				return i;
+		};
+		samplerSettings.push_back(settings);
+		return samplerSettings.size() - 1;
 	}
 
 };

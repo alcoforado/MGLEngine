@@ -33,7 +33,16 @@ void ResourceManager::RegisterShaderBindings(ShaderContext& shader)
 	{
 		_pGlobalBindingsTable->AddUbo(ubo, shader.GetName());
 	}
-	
+
+	for (auto& tex : shaderConfig.textureArrays)
+	{
+		_pGlobalBindingsTable->AddTextureArray(tex,shader.GetName());
+	}
+
+	for (auto& spArray : shaderConfig.samplerArrays)
+	{
+		_pGlobalBindingsTable->AddSamplerArray(spArray, shader.GetName());
+	}
 }
 
 void ResourceManager::RegisterShapeResources(ShaderContext &shader)

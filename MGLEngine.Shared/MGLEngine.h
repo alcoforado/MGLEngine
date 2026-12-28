@@ -30,7 +30,7 @@ class MWindow;
 class MGLEngine : public IMGLEvents {
 	protected:
 		virtual bool IsShaderRegistered(const std::type_index shaderType);
-
+		virtual ShaderContext& GetShaderContext(const std::type_index shaderType);
 	private:
 		s_ptr<MWindow> _pWindow = nullptr;
 		MGLEngine(const MGLEngine& eng);
@@ -85,9 +85,10 @@ class MGLEngine : public IMGLEvents {
 				ShaderContext ctx(_shaders.size(),options);
 				this->_shadersIndex[typeIndex] = _shaders.size();
 				this->_shaders.push_back(ctx);
+				this->_resourceManager.RegisterShaderBindings(ctx);
 				
 			}
-			auto config = ShapeRegistrationConfig();
+			auto config = ShapeRegistrationConfig(this->_resourceManager,this->GetShaderContext(typeIndex));
 			f(config);
 			auto& ctx = _shaders[_shadersIndex[typeIndex]];
 			ctx.AddShape(&shape, config);
